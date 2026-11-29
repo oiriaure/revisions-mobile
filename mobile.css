@@ -1,0 +1,562 @@
+/* =================================================================
+   Version iPhone — interface d'application native (style iOS)
+   S'ajoute à styles.css. Principes :
+   - barre de navigation iOS : bouton retour, titre centré qui apparaît
+     au défilement, grand titre dans la page ;
+   - barre d'onglets en bas, feuille « Plus » qui monte du bas ;
+   - listes groupées (cellules blanches arrondies sur fond gris rosé),
+     gros boutons au doigt, fenêtres en feuilles du bas ;
+   - aucune ombre ni survol « web », retour visuel au toucher.
+   ================================================================= */
+
+/* ---------- Base ---------- */
+html.mobile.mobile.mobile {
+  --font: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --fs: 17px;
+  --bg: color-mix(in srgb, var(--accent) 5%, #f2f2f7);
+  --surface: #ffffff;
+  --surface-2: color-mix(in srgb, var(--accent) 4%, #f7f7fa);
+  --sep: rgba(60, 60, 67, .16);
+  --nav-bg: var(--bg);
+  --tap: color-mix(in srgb, var(--accent) 12%, transparent);
+  --shadow-sm: none; --shadow-md: none; --shadow-card: none;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  font-family: var(--font);
+}
+html.mobile.mobile.mobile[data-mode="dark"] {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --sep: rgba(84, 84, 88, .55);
+  --line: rgba(84, 84, 88, .45);
+}
+html.mobile, html.mobile body { height: 100%; overscroll-behavior: none; background: var(--bg); }
+html.mobile body { position: fixed; inset: 0; overflow: hidden; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+html.mobile * { -webkit-touch-callout: none; }
+html.mobile input, html.mobile textarea, html.mobile select { font-size: 16px; font-family: var(--font); }
+html.mobile .selectable, html.mobile .selectable *, html.mobile input, html.mobile textarea { -webkit-touch-callout: default; }
+html.mobile kbd, html.mobile .rp-key, html.mobile .keys, html.mobile [data-app="help"], html.mobile [data-desktop-only],
+html.mobile .deco, html.mobile .tile-key, html.mobile .pkey, html.mobile .step-n, html.mobile .fc-help, html.mobile .mode-intro,
+html.mobile .tile-soon, html.mobile .sb-credit, html.mobile .sb-search kbd { display: none !important; }
+
+/* Retour au toucher (pas de survol sur un téléphone) */
+html.mobile a, html.mobile button, html.mobile [role="button"], html.mobile [data-href], html.mobile .tile { transition: opacity .12s, background-color .12s, transform .12s; }
+html.mobile a:active, html.mobile button:active, html.mobile [role="button"]:active, html.mobile .tile:active { opacity: .55; }
+html.mobile .btn:hover, html.mobile .chip-btn:hover, html.mobile .tile:hover, html.mobile .step:hover, html.mobile .list-row:hover,
+html.mobile .resume-card:hover, html.mobile .assist-banner:hover, html.mobile .conv-item:hover, html.mobile .opt:hover { transform: none; box-shadow: none; }
+
+/* ---------- Structure ---------- */
+html.mobile #app { grid-template-columns: minmax(0, 1fr); height: 100%; }
+html.mobile .main { background: var(--bg); }
+html.mobile #scroller { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+html.mobile #view { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); max-width: none; }
+html.mobile .view-in { animation: mbIn .25s ease-out; }
+@keyframes mbIn { from { opacity: 0; transform: translateX(10px); } }
+
+/* ---------- Barre de navigation iOS ---------- */
+html.mobile #titlebar {
+  position: relative; flex: 0 0 auto; min-height: calc(44px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 8px 0;
+  gap: 4px; background: var(--nav-bg); border-bottom: .5px solid transparent; transition: border-color .2s, background-color .2s;
+}
+html.mobile.scrolled #titlebar { border-bottom-color: var(--sep); background: color-mix(in srgb, var(--surface) 82%, var(--bg)); }
+html.mobile #titlebar .tb-crumbs {
+  position: absolute; left: 90px; right: 90px; bottom: 0; height: 44px; justify-content: center; pointer-events: none;
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em; transition: opacity .2s;
+}
+html.mobile #titlebar .tb-crumbs .tb-crumb, html.mobile #titlebar .tb-crumbs .tb-sep { display: none; }
+html.mobile #titlebar .tb-current { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile.large-title:not(.scrolled) #titlebar .tb-crumbs { opacity: 0; }
+html.mobile .mb-menu { display: none !important; }
+.mb-back {
+  display: flex; align-items: center; gap: 0; height: 44px; max-width: 46%; padding: 0 8px 0 0; border: 0; background: transparent;
+  color: var(--accent-text); font: 400 17px/1 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1;
+}
+.mb-back svg { width: 28px; height: 28px; flex: 0 0 auto; margin-left: -4px; }
+.mb-back span { overflow: hidden; text-overflow: ellipsis; }
+html.mobile .tb-right { margin-left: auto; gap: 2px; padding-left: 0; position: relative; z-index: 1; }
+html.mobile .tb-btn { width: 40px; height: 40px; color: var(--accent-text); background: transparent; }
+html.mobile .tb-btn .ico { width: 23px; height: 23px; stroke-width: 1.9; }
+html.mobile .tb-search { display: grid; }
+html.mobile .tb-people .avatar.xs { width: 28px; height: 28px; }
+html.mobile #app.no-sidebar #titlebar { background: transparent; border: 0; }
+
+/* ---------- Grands titres ---------- */
+html.mobile .page-head { flex-direction: column; align-items: stretch; gap: 4px; margin: 2px 0 18px; }
+html.mobile .page-head h1 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; }
+html.mobile .page-sub { font-size: 15px; margin-top: 2px; }
+html.mobile .eyebrow { display: none; }
+html.mobile .toolbar { flex-direction: column; align-items: stretch; gap: 12px; margin: 2px 0 16px; }
+html.mobile .toolbar-title { font-size: 32px; font-weight: 800; letter-spacing: -.02em; gap: 0; }
+html.mobile .toolbar-title .ico { display: none; }
+html.mobile .toolbar-right { flex-wrap: wrap; gap: 8px; margin-left: 0; width: 100%; }
+html.mobile .toolbar-right .field { flex: 1 1 100%; }
+html.mobile .section-title { margin: 26px 4px 8px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
+
+/* ---------- Cellules et cartes ---------- */
+html.mobile .card-box, html.mobile .dash-card, html.mobile .kpi, html.mobile .cs-item, html.mobile .list, html.mobile .step, html.mobile .tile,
+html.mobile .subj-info .si-item, html.mobile .assist-banner, html.mobile .subj-actions, html.mobile .cal-hero, html.mobile .rp, html.mobile .intro-card,
+html.mobile .qcm-card, html.mobile .rv, html.mobile .done-card, html.mobile .pref-list, html.mobile .note-editor, html.mobile .conv-panel, html.mobile .chat {
+  border: 0 !important; box-shadow: none !important; border-radius: 14px; background: var(--surface);
+}
+html.mobile .card-head h3 { font-size: 17px; font-weight: 600; }
+html.mobile .card-head .ico { display: none; }
+
+/* Champs et listes déroulantes iOS */
+html.mobile .field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 13px; color: var(--muted); }
+html.mobile .field > span { padding-left: 4px; text-transform: uppercase; font-size: 12px; letter-spacing: .02em; }
+html.mobile select { height: 44px; width: 100%; max-width: 100%; border: 0; border-radius: 12px; background-color: var(--surface); color: var(--ink); font-size: 17px; padding: 0 36px 0 14px; }
+html.mobile input[type=date], html.mobile input[type=time], html.mobile input[type=text], html.mobile input[type=search], html.mobile textarea {
+  border: 0; border-radius: 12px; background: var(--surface); min-height: 44px; font-size: 17px;
+}
+
+/* Boutons */
+html.mobile .btn { min-height: 44px; height: auto; padding: 10px 18px; border-radius: 12px; font-size: 17px; font-weight: 600; justify-content: center; border: 0; box-shadow: none; background: var(--surface); color: var(--accent-text); }
+html.mobile .btn.primary { background: var(--accent); color: #fff; }
+html.mobile .btn.ok { background: var(--ok); color: #fff; }
+html.mobile .btn.ko { background: var(--ko); color: #fff; }
+html.mobile .btn.danger { color: var(--ko); }
+html.mobile .btn.subtle { background: transparent; color: var(--accent-text); font-weight: 500; }
+html.mobile .btn.lg { min-height: 52px; font-size: 17px; border-radius: 14px; width: 100%; }
+html.mobile .btn.small { min-height: 36px; font-size: 15px; padding: 6px 12px; }
+html.mobile .btn.icon-only { width: 44px; padding: 0; }
+html.mobile .chip-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 600; }
+html.mobile .chip-btn .ico { color: inherit; }
+
+/* Contrôles segmentés iOS */
+html.mobile .seg-ctl, html.mobile .seg { display: flex; width: 100%; padding: 2px; border: 0; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, transparent); gap: 0; }
+html.mobile .seg-ctl button, html.mobile .seg button { flex: 1; height: 32px; border-radius: 7px; font-size: 14px; font-weight: 600; padding: 0 6px; }
+html.mobile .seg-ctl button[aria-pressed="true"], html.mobile .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+html.mobile .filter-chip { height: 34px; border: 0; border-radius: 17px; background: var(--surface); flex: 0 0 auto; font-size: 15px; }
+html.mobile .filter-chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+html.mobile .home-filters, html.mobile .cal-people { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px 2px; scrollbar-width: none; }
+html.mobile .home-filters::-webkit-scrollbar, html.mobile .cal-people::-webkit-scrollbar { display: none; }
+
+/* ---------- Accueil ---------- */
+html.mobile .dash, html.mobile .dash-row { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+html.mobile .dash-card { padding: 14px 16px; min-height: 0; gap: 14px; }
+html.mobile .goal-card .ring { width: 64px; height: 64px; }
+html.mobile .goal-txt small, html.mobile .resume-card small { font-size: 12px; }
+html.mobile .goal-txt > b { font-size: 22px; }
+html.mobile .resume-card b { font-size: 17px; }
+html.mobile .card-box { padding: 14px 16px; }
+html.mobile .chart-card { margin-top: 12px; }
+html.mobile .feed-item, html.mobile .pt-item { padding: 10px 0; border-top: .5px solid var(--sep); }
+html.mobile .feed-item:first-child, html.mobile .pt-item:first-child { border-top: 0; }
+
+/* Matières : liste iOS au lieu des tuiles */
+html.mobile .tile-grid { display: flex; flex-direction: column; gap: 0; border-radius: 14px; overflow: hidden; background: var(--surface); }
+html.mobile .tile {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 14px; grid-template-areas: "art title chev" "art meta chev" "art top chev";
+  column-gap: 12px; row-gap: 2px; align-items: center; min-height: 0; padding: 12px 14px 12px 16px; border-radius: 0 !important; text-align: left;
+  background: var(--surface); position: relative;
+}
+html.mobile .tile + .tile::before { content: ""; position: absolute; top: 0; left: 80px; right: 0; border-top: .5px solid var(--sep); }
+html.mobile .tile::after { content: ""; grid-area: chev; width: 9px; height: 9px; border: solid var(--faint); border-width: 2px 2px 0 0; transform: rotate(45deg); justify-self: end; }
+html.mobile .tile-art { grid-area: art; margin: 0; align-self: center; }
+html.mobile .tile-icon, html.mobile .tile .subject-badge.big { width: 52px; height: 52px; border-radius: 12px; font-size: 18px; box-shadow: none; }
+html.mobile .tile-title { grid-area: title; margin: 0; font-size: 17px; font-weight: 600; text-align: left; line-height: 1.25; }
+html.mobile .tile-meta { grid-area: meta; margin: 0; font-size: 13px; text-align: left; color: var(--muted); justify-content: flex-start; }
+html.mobile .tile-top { grid-area: top; position: static; display: flex; gap: 6px; padding: 0; margin-top: 4px; justify-content: flex-start; }
+html.mobile .tile-top .star { position: absolute; top: 8px; right: 30px; }
+html.mobile .status-pill, html.mobile .exam-pill { font-size: 11px; padding: 2px 8px; }
+html.mobile .tile-score, html.mobile .status-seg { display: none; }
+html.mobile .tile-empty { display: flex; flex-direction: column; text-align: center; padding: 26px 18px; }
+html.mobile .tile-empty::after { display: none; }
+
+/* ---------- Page d'une matière ---------- */
+html.mobile .page-head:has(.page-icon) { flex-direction: column; align-items: center; text-align: center; gap: 10px; margin-top: 8px; }
+html.mobile .page-icon { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+html.mobile .page-head:has(.page-icon) h1 { font-size: 26px; }
+html.mobile .subj-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+html.mobile .si-item { padding: 12px; gap: 10px; }
+html.mobile .si-item .ico { width: 20px; height: 20px; }
+html.mobile .si-item small { font-size: 12px; }
+html.mobile .si-item b { font-size: 15px; }
+html.mobile .steps { display: flex; flex-direction: column; gap: 0; border-radius: 14px; overflow: hidden; background: var(--surface); }
+html.mobile .step { display: grid; grid-template-columns: 40px minmax(0, 1fr) 14px; grid-template-areas: "ico title chev" "ico meta chev"; column-gap: 12px; row-gap: 2px;
+  align-items: center; padding: 12px 14px; border-radius: 0 !important; min-height: 0; position: relative; }
+html.mobile .step + .step::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; border-top: .5px solid var(--sep); }
+html.mobile .step::after { content: ""; grid-area: chev; width: 9px; height: 9px; border: solid var(--faint); border-width: 2px 2px 0 0; transform: rotate(45deg); justify-self: end; }
+html.mobile .step-top { grid-area: ico; display: block; margin: 0; }
+html.mobile .step-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: #fff; }
+html.mobile .step b { grid-area: title; font-size: 17px; font-weight: 600; }
+html.mobile .step small { display: none; }
+html.mobile .step-meta { grid-area: meta; margin: 0; padding: 0; border: 0; font-size: 13px; }
+html.mobile .assist-banner { flex-wrap: wrap; padding: 14px 16px; }
+html.mobile .assist-go { width: 100%; }
+html.mobile .subj-actions { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+html.mobile .list-row.chapter-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 16px; border-top: .5px solid var(--sep); }
+html.mobile .list-row.chapter-row:first-child { border-top: 0; }
+html.mobile .ch-name { font-size: 13px; color: var(--accent-text); font-weight: 700; }
+html.mobile .ch-title { font-size: 16px; }
+html.mobile .ch-actions { justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- Fiches de cours ---------- */
+html.mobile .rp { margin-bottom: 10px; overflow: hidden; }
+html.mobile .rp summary { padding: 14px 16px; font-size: 17px; }
+html.mobile .rp-body { padding: 0 16px 16px; font-size: 16px; line-height: 1.55; }
+html.mobile .toolbar-right [data-act="toggle-all"] { flex: 1; }
+
+/* ---------- Flashcards ---------- */
+html.mobile .pack-seg { flex: 1 1 auto; width: auto; }
+html.mobile .run-head { margin-bottom: 8px; }
+html.mobile .progress { height: 4px; border-radius: 2px; }
+html.mobile .fc-stage { height: clamp(300px, 52vh, 520px); }
+html.mobile .face { border-radius: 20px; padding: 26px 22px; border: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, .08); }
+html.mobile .fc-q { font-size: 23px; line-height: 1.35; }
+html.mobile .fc-a { font-size: 19px; line-height: 1.45; }
+html.mobile .fc-controls { margin-top: 16px; }
+html.mobile .fc-rate-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html.mobile .fc-rate-btns .btn { width: 100%; padding: 10px; }
+html.mobile .fc-foot { margin-top: 10px; text-align: center; }
+html.mobile .done-card { padding: 24px 18px; }
+html.mobile .done-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- QCM ---------- */
+html.mobile .intro-card { padding: 24px 18px; text-align: left; }
+html.mobile .intro-card h2 { font-size: 24px; text-align: center; }
+html.mobile .intro-rules li { font-size: 15px; }
+html.mobile .intro-form { flex-direction: column; align-items: stretch; gap: 12px; }
+html.mobile .qcm-card { padding: 20px 16px; border-radius: 20px; }
+html.mobile .qcm-q { font-size: 20px; line-height: 1.35; }
+html.mobile .qcm-opts { gap: 10px; }
+html.mobile .opt { min-height: 54px; padding: 12px 14px; border-radius: 14px; font-size: 16px; border-width: 1.5px; background: var(--surface-2); }
+html.mobile .qcm-actions { position: sticky; bottom: 0; padding: 12px 0 4px; background: linear-gradient(transparent, var(--bg) 30%); }
+html.mobile .qcm-actions .btn { width: 100%; min-height: 52px; border-radius: 14px; }
+html.mobile .counters { gap: 6px; }
+html.mobile .counter { font-size: 13px; padding: 4px 8px; }
+html.mobile .rv { padding: 16px; margin-bottom: 10px; }
+html.mobile .rv-head { flex-direction: column; align-items: stretch; gap: 10px; }
+html.mobile .rv-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Prof Susuzouzou (discussion) ---------- */
+html.mobile .chat-wrap, html.mobile .notes-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+html.mobile .conv-panel { position: static; max-height: 220px; padding: 10px; }
+html.mobile .chat { min-height: 60vh; }
+html.mobile .msg .bubble { font-size: 16px; border-radius: 20px; }
+html.mobile .msg.user .bubble { background: var(--accent); color: #fff; }
+html.mobile .composer { position: sticky; bottom: 0; background: var(--surface); padding: 8px; border-radius: 0 0 14px 14px; }
+html.mobile .composer textarea { border-radius: 20px; background: var(--surface-2); padding: 10px 14px; }
+html.mobile .chat-suggest { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Notes ---------- */
+html.mobile .note-head { flex-wrap: wrap; padding: 14px 16px 10px; }
+html.mobile .note-title { font-size: 22px; flex: 1 1 100%; }
+html.mobile .note-tools { width: 100%; justify-content: space-between; }
+html.mobile .note-tools select { flex: 1; height: 36px; }
+html.mobile .note-body { min-height: 50vh; font-size: 17px; padding: 14px 16px; }
+html.mobile .conv-item { padding: 10px; border-radius: 10px; }
+
+/* ---------- Statistiques, historique, calendrier ---------- */
+html.mobile .kpis, html.mobile .cal-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html.mobile .kpi { padding: 14px; }
+html.mobile .kpi b { font-size: 22px; }
+html.mobile .kpi-ico { display: none; }
+html.mobile table { font-size: 14px; }
+html.mobile .cs-item { padding: 12px 14px; }
+html.mobile .cs-late { grid-column: 1 / -1; }
+html.mobile .cal-bar { gap: 8px; }
+html.mobile .cal-bar > .seg-ctl { order: -1; }
+html.mobile .cal-nav { width: 100%; }
+html.mobile .cal-label { font-size: 20px; margin-left: 4px; flex: 1; }
+html.mobile .cal-bar .btn span, html.mobile .toolbar-right .btn.primary span { display: none; }
+html.mobile .cal-card { border-radius: 14px; padding: 12px 14px; }
+html.mobile .cl-day h3 { font-size: 15px; text-transform: none; color: var(--ink); }
+html.mobile .hist-row { padding: 12px 14px; gap: 10px; }
+html.mobile .hr-pct { display: none; }
+html.mobile .hist-filters { flex-direction: column; align-items: stretch; }
+html.mobile .note-share-bar { padding: 8px 12px; gap: 8px; }
+
+/* ---------- Fenêtres : feuilles du bas ---------- */
+html.mobile .modal { padding: 0; align-items: flex-end; background: rgba(0, 0, 0, .3); backdrop-filter: none; }
+html.mobile .dialog {
+  width: 100%; max-height: 92%; border: 0; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom);
+  animation: mbSheet .32s cubic-bezier(.2, .9, .2, 1); position: relative;
+}
+html.mobile .dialog::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+@keyframes mbSheet { from { transform: translateY(100%); } }
+html.mobile .dialog-head { padding: 22px 18px 8px; }
+html.mobile .dialog-head h2 { font-size: 20px; }
+html.mobile .dialog-foot { flex-wrap: wrap; border: 0; background: transparent; padding: 10px 16px 14px; }
+html.mobile .dialog-foot .btn { flex: 1 1 40%; }
+html.mobile .pal-modal { align-items: stretch; padding-top: 0; }
+html.mobile .pal { border-radius: 0; max-height: none; height: 100%; padding-top: env(safe-area-inset-top); animation: none; }
+html.mobile .pal::before { display: none; }
+html.mobile .pal-list { max-height: none; flex: 1; }
+html.mobile .pal-foot { display: none; }
+
+/* Réglages : écran plein, listes groupées */
+html.mobile #settings { padding: 0; background: var(--bg); }
+html.mobile .prefs-win {
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); width: 100%; height: 100%;
+  border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); background: var(--bg); box-shadow: none; animation: mbSheet .32s cubic-bezier(.2, .9, .2, 1);
+}
+html.mobile .prefs-nav { flex-direction: row; gap: 6px; overflow-x: auto; padding: 4px 16px 10px; border: 0; background: transparent; scrollbar-width: none; order: 2; }
+html.mobile .prefs-nav::-webkit-scrollbar { display: none; }
+html.mobile .prefs-nav-head, html.mobile .prefs-ver { display: none; }
+html.mobile .prefs-nav button { flex: 0 0 auto; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--surface); }
+html.mobile .prefs-nav button[aria-selected="true"] { background: var(--accent); color: #fff; }
+html.mobile .prefs-nav button .ico { display: none; }
+html.mobile .prefs-nav button span { display: inline; }
+html.mobile .prefs-main { order: 1; display: contents; }
+html.mobile .prefs-head { order: 1; padding: 8px 16px; background: transparent; border: 0; }
+html.mobile .prefs-head h2 { font-size: 32px; font-weight: 800; }
+html.mobile .prefs-head p { display: none; }
+html.mobile .prefs-body { order: 3; overflow-y: auto; padding: 4px 16px calc(30px + env(safe-area-inset-bottom)); }
+html.mobile .pref-block h3 { margin: 20px 4px 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+html.mobile .pref-row { flex-wrap: wrap; gap: 10px; min-height: 50px; border-top: .5px solid var(--sep); }
+html.mobile .theme-cards, html.mobile .font-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- Bulles, messages, rappel de pause ---------- */
+html.mobile #notices { left: 8px; right: 8px; top: calc(6px + env(safe-area-inset-top)); align-items: stretch; }
+html.mobile .notice { width: auto; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+html.mobile #pause-pop { left: 8px; right: 8px; width: auto; top: calc(6px + env(safe-area-inset-top)); border-radius: 18px; }
+html.mobile #toast { bottom: calc(92px + env(safe-area-inset-bottom)); border-radius: 22px; }
+html.mobile .pop { left: 8px; right: 8px !important; width: auto; border: 0; border-radius: 16px; max-height: calc(100vh - 140px - env(safe-area-inset-top)); }
+
+/* ---------- Barre d'onglets ---------- */
+.mb-tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 6px 2px calc(2px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); border-top: .5px solid var(--sep);
+}
+.mb-tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0 4px; border: 0; background: transparent; color: color-mix(in srgb, var(--ink) 45%, transparent); font: 500 10px/1.1 var(--font); }
+.mb-tabs svg { width: 26px; height: 26px; }
+.mb-tabs button.on { color: var(--accent-text); }
+.mb-tabs button.on svg { stroke-width: 2.2; }
+html[data-screen="profiles"] .mb-tabs, html.mobile body:has(.modal:not([hidden])) .mb-tabs, html.mobile body:has(#palette) .mb-tabs { display: none; }
+
+/* ---------- Feuille « Plus » (ancienne barre latérale) ---------- */
+html.mobile #sidebar {
+  position: fixed; inset: 0; z-index: 90; display: block; width: auto; padding: calc(56px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--bg); border: 0; overflow-y: auto; transform: translateY(100%); transition: transform .34s cubic-bezier(.2, .9, .2, 1); visibility: hidden;
+}
+html.mobile.nav-open #sidebar { transform: none; visibility: visible; }
+.mb-sheet-head {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 91; display: none; align-items: flex-end; justify-content: space-between;
+  height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 8px; background: var(--bg);
+}
+html.mobile.nav-open .mb-sheet-head { display: flex; }
+.mb-sheet-head b { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+.mb-sheet-head button { border: 0; background: transparent; color: var(--accent-text); font: 600 17px var(--font); padding: 6px 0; }
+html.mobile .sb-top { padding: 0; }
+html.mobile .sb-profile { padding: 12px 14px; border-radius: 14px; background: var(--surface); gap: 12px; }
+html.mobile .sb-profile .avatar.sm { width: 48px; height: 48px; font-size: 20px; }
+html.mobile .sb-profile-txt b { font-size: 19px; }
+html.mobile .sb-profile-txt small { font-size: 14px; color: var(--accent-text); }
+html.mobile .sb-search { height: 40px; margin: 12px 0 0; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); font-size: 17px; }
+html.mobile .sb-nav { overflow: visible; margin: 0; padding: 0; gap: 0; }
+html.mobile .sb-section { padding: 22px 4px 8px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+html.mobile .sb-item { min-height: 50px; margin: 0; padding: 0 14px; border-radius: 0; background: var(--surface); font-size: 17px; gap: 12px; position: relative; }
+html.mobile .sb-item .ico { width: 22px; height: 22px; color: var(--accent-text); }
+html.mobile .sb-item.active { background: var(--surface); color: var(--ink); font-weight: 400; }
+html.mobile .sb-item::after { content: ""; width: 8px; height: 8px; margin-left: auto; border: solid var(--faint); border-width: 2px 2px 0 0; transform: rotate(45deg); flex: 0 0 auto; }
+html.mobile .sb-nav > .sb-item:first-child, html.mobile .sb-section + .sb-item, html.mobile .sb-foot > .sb-item:first-of-type { border-radius: 14px 14px 0 0; margin-top: 16px; }
+html.mobile .sb-section + .sb-item { margin-top: 0; }
+html.mobile .sb-nav > .sb-item:has(+ .sb-section), html.mobile .sb-nav > .sb-item:last-child, html.mobile .sb-nav > .sb-sub:last-child, html.mobile .sb-foot > .sb-item:last-of-type { border-radius: 0 0 14px 14px; }
+html.mobile .sb-nav > .sb-item:has(+ .sb-sub:last-child) { border-radius: 0 0 14px 14px; }
+html.mobile .sb-item + .sb-item::before, html.mobile .sb-sub + .sb-item::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; border-top: .5px solid var(--sep); }
+html.mobile .sb-sub { display: none !important; }
+html.mobile .sb-icon { width: 30px; height: 30px; border-radius: 7px; }
+html.mobile .sb-label { line-height: 1.25; }
+html.mobile .sb-badge, html.mobile .sb-time, html.mobile .sb-count, html.mobile .sb-exam { margin-left: auto; }
+html.mobile .sb-foot { border: 0; padding: 0; margin-top: 16px; display: flex; flex-direction: column; gap: 0; }
+html.mobile .sb-foot .update-pill { margin-top: 12px; }
+.mb-backdrop { display: none; }
+
+/* ---------- Écran « Choisis ton profil » ---------- */
+html.mobile #app.no-sidebar #scroller { overflow: auto; }
+html.mobile #app.no-sidebar #view { height: auto; min-height: 100%; padding: 8px 16px calc(30px + env(safe-area-inset-bottom)); }
+html.mobile .profiles-head h1 { font-size: 30px; }
+html.mobile .profile-grid { gap: 14px; }
+html.mobile .profile-card { border-radius: 20px; }
+
+/* ---------- Écran d'activation / installation ---------- */
+.mb-gate {
+  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: calc(24px + env(safe-area-inset-top)) 28px calc(24px + env(safe-area-inset-bottom)); text-align: center;
+  background: var(--bg); color: var(--ink); font-family: -apple-system, system-ui, sans-serif;
+}
+.mb-logo { width: 88px; height: 88px; border-radius: 20px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
+.mb-gate h1 { margin: 4px 0 0; font-size: 28px; letter-spacing: -.02em; }
+.mb-gate p { margin: 0; max-width: 330px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.mb-gate form { display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); margin-top: 10px; text-align: left; }
+.mb-gate label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.mb-gate textarea { padding: 10px 12px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); font-family: ui-monospace, monospace; font-size: 13px; resize: none; }
+.mb-err { min-height: 16px; color: #d33; font-size: 12.5px; }
+.mb-gate .btn { height: 50px; justify-content: center; font-size: 17px; border-radius: 14px; }
+.mb-steps { margin: 6px 0 4px; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 0; text-align: left; width: min(340px, 100%); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.mb-steps li { counter-increment: s; display: flex; align-items: center; gap: 12px; padding: 14px; font-size: 16px; border-top: .5px solid var(--sep); }
+.mb-steps li:first-child { border-top: 0; }
+.mb-steps li::before { content: counter(s); flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--accent, #4453c9); color: #fff; font-weight: 700; font-size: 14px; }
+.mb-share { display: inline-block; width: 16px; height: 18px; vertical-align: -3px; border: 2px solid currentColor; border-top: 0; border-radius: 0 0 3px 3px; position: relative; margin: 0 2px; }
+.mb-share::before { content: ""; position: absolute; left: 5px; top: -8px; width: 2px; height: 12px; background: currentColor; }
+.mb-load { font-weight: 600; }
+.mb-gate .splash-bar { width: 160px; }
+
+/* Correctifs : effets décoratifs du bureau neutralisés dans les listes */
+html.mobile .tile::before, html.mobile .step::before { content: none; }
+html.mobile .tile + .tile::before, html.mobile .step + .step::before {
+  content: ""; position: absolute; inset: auto; top: 0; right: 0; height: 0; background: none; border-radius: 0; opacity: 1; border-top: .5px solid var(--sep);
+}
+html.mobile .tile + .tile::before { left: 80px; }
+html.mobile .step + .step::before { left: 66px; }
+html.mobile .tile-top .star { position: static; margin-left: auto; width: 28px; height: 28px; }
+html.mobile .tile-top { width: 100%; align-items: center; }
+
+/* Accueil sur téléphone : objectif du jour, puis les matières, puis le reste */
+html.mobile .page:has(> .tile-grid) { display: flex; flex-direction: column; }
+html.mobile .page:has(> .tile-grid) > .page-head { order: 0; }
+html.mobile .page:has(> .tile-grid) > .dash { order: 1; }
+html.mobile .page:has(> .tile-grid) > .section-title { order: 2; margin-top: 14px; }
+html.mobile .page:has(> .tile-grid) > .home-filters { order: 3; }
+html.mobile .page:has(> .tile-grid) > .tile-grid { order: 4; margin-bottom: 22px; }
+html.mobile .page:has(> .tile-grid) > .dash-row { order: 5; }
+html.mobile .page:has(> .tile-grid) > .chart-card { order: 6; }
+
+/* Révision en cours (flashcards, QCM) : plein écran, sans barre d'onglets */
+html.mobile.study .mb-tabs { display: none; }
+html.mobile.study #view { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+html.mobile.study .toolbar-title { display: none; }
+html.mobile.study .toolbar { margin-bottom: 10px; gap: 8px; }
+html.mobile.study .toolbar .field > span { display: none; }
+html.mobile.study .run-chap { display: none; }
+html.mobile.study [data-act="quit"] { min-height: 34px; padding: 4px 12px; font-size: 15px; background: transparent; color: var(--ko); width: auto; align-self: flex-start; }
+html.mobile.study .run-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+html.mobile.study .run-count { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+html.mobile.study .qcm-run .counter.ok, html.mobile.study .qcm-run .counter.part, html.mobile.study .qcm-run .counter.ko { display: none; }
+html.mobile.study .fc-stage { height: clamp(240px, calc(100dvh - 360px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 560px); }
+html.mobile.study .fc-nav .icon-btn { width: 40px; height: 40px; }
+html.mobile.study .qcm-actions { padding-bottom: env(safe-area-inset-bottom); }
+html.mobile.study .intro-card .result-ico { width: 56px; height: 56px; }
+html.mobile #scroller { overflow-x: hidden; }
+html.mobile #view { overflow-x: hidden; }
+html.mobile .cal-hero { flex-direction: column; align-items: stretch; text-align: left; padding: 16px; gap: 10px; }
+html.mobile .cal-hero .step-ico { display: none; }
+html.mobile .cal-hero .btn { width: 100%; }
+html.mobile .cal-summary .cs-item b { font-size: 16px; }
+html.mobile .notes-mode .note-editor .empty .btn { display: none; }
+
+/* =================================================================
+   Écran « Choisis ton profil » sur iPhone (corrigé le 16/11)
+   - le fond dégradé couvre tout l'écran, barre d'état comprise ;
+   - plus de bandeau : le bouton Clair / Sombre flotte en haut à droite ;
+   - la page défile normalement (plus de hauteur fixe qui coupait le titre).
+   ================================================================= */
+html.mobile.mobile.mobile[data-screen="profiles"] { --bg: #f6f9ff; }
+html.mobile.mobile.mobile[data-screen="profiles"][data-mode="dark"] { --bg: #05060b; }
+html.mobile[data-screen="profiles"] body, html.mobile[data-screen="profiles"] #app.no-sidebar .main { background: var(--l-bg); }
+html.mobile[data-screen="profiles"] #app.no-sidebar #titlebar {
+  position: absolute; top: 0; right: 0; left: auto; z-index: 5; min-height: 0; height: auto; border: 0; background: transparent;
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 0 0;
+}
+html.mobile[data-screen="profiles"] .launch-theme { padding: 2px; border-radius: 10px; background: var(--l-card); border: 1px solid var(--l-card-border); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html.mobile[data-screen="profiles"] .launch-theme button { height: 30px; padding: 0 11px; font-size: 14px; border-radius: 8px; }
+html.mobile[data-screen="profiles"] .launch-theme button .ico { width: 15px; height: 15px; }
+html.mobile #app.no-sidebar #scroller { overflow-y: auto; overflow-x: hidden; }
+html.mobile #app.no-sidebar #view { height: auto; min-height: 100%; padding: calc(env(safe-area-inset-top) + 64px) 20px calc(34px + env(safe-area-inset-bottom)); animation: none; }
+html.mobile #app.no-sidebar .launch-bg { position: fixed; }
+html.mobile .profiles { height: auto; min-height: 0; padding: 0; gap: 28px; justify-content: flex-start; }
+html.mobile .profiles-head .brand-row { display: inline-flex; }
+html.mobile .profiles-head h1 { font-size: 34px; margin-top: 18px; }
+html.mobile .profiles-head p { display: block; font-size: 16px; line-height: 1.45; padding: 0 6px; }
+html.mobile .profile-grid { flex-direction: column; flex-wrap: nowrap; width: 100%; gap: 14px; }
+html.mobile .profile-card {
+  width: 100%; display: grid; grid-template-columns: 84px minmax(0, 1fr); grid-template-areas: "ring name" "ring meta" "ring status" "go go";
+  column-gap: 16px; row-gap: 2px; align-items: center; text-align: left; padding: 18px; border-radius: 22px;
+}
+html.mobile .profile-card .avatar-ring { grid-area: ring; width: 84px; height: 84px; margin: 0; }
+html.mobile .profile-card .avatar-ring .avatar.lg { width: 72px; height: 72px; font-size: 32px; border-width: 3px; }
+html.mobile .profile-card .pname { grid-area: name; font-size: 24px; align-self: end; }
+html.mobile .profile-card .pmeta { grid-area: meta; font-size: 15px; }
+html.mobile .profile-card .pstatus { grid-area: status; margin: 2px 0 0; font-size: 13px; }
+html.mobile .profile-card .pgo { grid-area: go; width: 100%; height: 48px; margin-top: 14px; font-size: 17px; border-radius: 14px; }
+html.mobile .profile-card:hover { transform: none; }
+
+/* Fond de l'app en couleur simple (lisible par la barre d'état de l'iPhone) */
+html.mobile.mobile.mobile:not([data-mode="dark"]):not([data-screen="profiles"]) { --bg: #f2f2f7; }
+html.mobile.mobile.mobile[data-profile="angele"]:not([data-mode="dark"]) { --bg: #f8f0f4; }
+html.mobile.mobile.mobile[data-profile="clement"]:not([data-mode="dark"]) { --bg: #eff0f8; }
+
+/* =================================================================
+   Audit iPhone 2.5.2 (375 × 667 → 430 × 932, clair et sombre)
+   ================================================================= */
+
+/* Le bouton « Valider » du QCM et la zone de saisie du Prof restent collés en bas :
+   « overflow-x: hidden » faisait de #view un conteneur de défilement et cassait « sticky » */
+html.mobile #view { overflow-x: clip; }
+
+/* Hauteurs d'écran : dvh (barre d'adresse de Safari, clavier) au lieu de vh */
+html.mobile .pop { max-height: calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+html.mobile .chat { min-height: 60dvh; }
+html.mobile .note-body { min-height: 50dvh; }
+html.mobile .fc-stage { height: clamp(300px, 52dvh, 520px); }
+html.mobile .dialog { max-height: calc(100% - 40px - env(safe-area-inset-top)); }
+html.mobile .dialog-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* Clavier ouvert : la feuille du bas remonte au-dessus (--kb calculé dans mobileUI) */
+html.mobile .modal { padding-bottom: var(--kb, 0px); transition: padding-bottom .2s; }
+html.mobile body.kb-open .dialog { padding-bottom: 0; }
+html.mobile body.kb-open .mb-tabs { display: none; }
+
+/* Cibles tactiles : 44 × 44 points minimum */
+html.mobile .tb-btn { width: 44px; height: 44px; }
+html.mobile #settings-x { width: 44px; height: 44px; }
+html.mobile .prefs-head { display: flex; align-items: flex-start; }
+html.mobile .sb-search { height: 44px; }
+html.mobile .seg-ctl button, html.mobile .seg button { height: 36px; }
+html.mobile .btn.small { min-height: 40px; }
+html.mobile .swatch { width: 44px; height: 44px; }
+html.mobile input[type=range] { height: 44px; }
+html.mobile .note-tools select { height: 44px; }
+html.mobile.study [data-act="quit"] { min-height: 44px; }
+/* Petits boutons : zone de toucher agrandie sans changer leur dessin */
+html.mobile :is(.chip-btn, .filter-chip, .seg-ctl button, .seg button, .star, .icon-btn, .btn.small, .btn.subtle, .prefs-nav button,
+  .launch-theme button, .day-chips button, .cm-more, .cw-add, .cc-check, .exam-pill) { position: relative; }
+html.mobile :is(.chip-btn, .filter-chip, .seg-ctl button, .seg button, .star, .icon-btn, .btn.small, .btn.subtle, .prefs-nav button,
+  .launch-theme button, .day-chips button, .cm-more, .cw-add, .cc-check)::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+}
+/* Les rangées qui défilent à l'horizontale laissent la place à cette zone */
+html.mobile .home-filters, html.mobile .cal-people, html.mobile .prefs-nav { padding-top: 5px; padding-bottom: 5px; margin-top: -5px; }
+
+/* Champs dans les feuilles du bas : fond gris pour les voir sur la feuille blanche */
+html.mobile .dialog :is(input[type=date], input[type=time], input[type=text], input[type=search], input[type=number], textarea, select) {
+  background-color: color-mix(in srgb, var(--ink) 6%, var(--surface)); color: var(--ink); width: 100%; min-width: 0;
+}
+html.mobile .dialog .f-row > span { font-size: 13px; color: var(--muted); }
+html.mobile .dialog .f-grid { gap: 10px; }
+html.mobile .dialog .f-grid > * { min-width: 0; }
+
+/* Date du partiel (page de la matière) : le champ ne déborde plus de sa case */
+html.mobile .si-exam > span { min-width: 0; flex: 1; }
+html.mobile .si-exam input[type=date] { width: 100%; min-width: 0; min-height: 36px; padding: 0; background: transparent; font-size: 16px; font-weight: 600; color: var(--ink); }
+
+/* Débordements : textes longs dans les cellules */
+html.mobile :is(.tile-title, .step b, .sb-label, .pt-txt b, .cc-txt b, .conv-item b, .note-title, .feed-item b, .hist-row b) { overflow-wrap: anywhere; min-width: 0; }
+html.mobile :is(.pt-txt, .cc-txt, .feed-item > span, .sb-profile-txt) { min-width: 0; }
+html.mobile :is(.pt-txt small, .cc-txt em, .sb-profile-txt small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Statistiques « Par matière » : une carte par matière, chiffres en dessous du nom */
+html.mobile .stats-row { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 8px; column-gap: 4px; padding: 12px; }
+html.mobile .stats-row > :first-child { grid-column: 1 / -1; }
+html.mobile .stats-row.head > :first-child { display: none; }
+html.mobile .stats-row.head span { white-space: normal; overflow: visible; font-size: 10.5px; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: normal; word-break: normal; hyphens: none; }
+html.mobile .stats-row:not(.head) > span:not(:first-child) { min-width: 0; font-size: 14px; }
+html.mobile .st-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; }
+
+/* Écran des profils : bouton Clair / Sombre plus haut au doigt */
+html.mobile[data-screen="profiles"] .launch-theme button { height: 36px; }
+
+/* Pas de survol collé après un toucher (le survol n'existe qu'avec une souris) */
+@media (hover: none) {
+  html.mobile :is(.btn, .chip-btn, .filter-chip, .icon-btn, .tb-btn, .sb-item, .list-row, .opt, .cal-card, .conv-item, .step, .tile):hover { filter: none; }
+}
+html.mobile .feed-empty a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+html.mobile .si-exam input[type=date] { min-height: 44px; }
+html.mobile #set-accent { min-width: 44px; min-height: 44px; }
+/* Fiches : l'étiquette du chapitre sur sa ligne, le titre dessous (un long chapitre écrasait le titre) */
+html.mobile .rp summary { flex-wrap: wrap; row-gap: 6px; }
+html.mobile .rp summary .chip-cat { flex: 0 1 auto; max-width: 100%; white-space: normal; }
+html.mobile .rp summary .rp-title { flex: 1 1 calc(100% - 40px); min-width: 0; overflow-wrap: anywhere; }
+html.mobile .rp summary .rp-chev { flex: 0 0 auto; }

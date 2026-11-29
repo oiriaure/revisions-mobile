@@ -87,7 +87,7 @@ window.Palette = (function () {
     if (!box) return;
     box.innerHTML = list.length ? list.map((r, i) => `
       <div class="pal-row${i === sel ? " on" : ""}" data-i="${i}" role="option" aria-selected="${i === sel}" style="${r.c ? `--c:${r.c}` : ""}">
-        <span class="pal-ico">${icon(r.ico)}</span><span class="pal-txt"><b>${esc(r.t.length > 110 ? r.t.slice(0, 110) + "…" : r.t)}</b><small>${esc(r.sub)}</small></span>
+        <span class="pal-ico">${icon(r.ico)}</span><span class="pal-txt"><b>${esc((t => t.length > 110 ? t.slice(0, 110) + "…" : t)(U.noEmoji(r.t)))}</b><small>${esc(r.sub)}</small></span>
         ${i === sel ? `<span class="pal-go">${icon("arrow")}</span>` : ""}
       </div>`).join("") : `<p class="pal-empty">Aucun résultat pour « ${esc(q)} »</p>`;
     const on = box.querySelector(".on");

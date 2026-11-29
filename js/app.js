@@ -685,7 +685,7 @@ window.App = (function () {
             const nq = S.qcm.filter(x => x[0] === c).length;
             return `<div class="list-row chapter-row">
               <span class="ch-name">${esc(c)}</span>
-              <span class="ch-title">${r ? esc(r.titre) : ""}</span>
+              <span class="ch-title">${r ? U.marks(esc(r.titre)) : ""}</span>
               <span class="ch-actions">
                 ${r ? `<a class="chip-btn" href="${base}/rappels" data-chap="${esc(c)}" title="Lire la fiche">${icon("book")}Fiche</a>` : ""}
                 ${nf ? `<a class="chip-btn" href="${base}/flash" data-chap="${esc(c)}" title="Flashcards du chapitre">${icon("cards")}${nf}</a>` : ""}
@@ -732,7 +732,7 @@ window.App = (function () {
       text: "L'application t'aide à préparer tes partiels, matière par matière. Ce petit tour dure une minute et te montre tout ce qu'il faut savoir." },
     { ico: "grid", title: "Ton accueil en tuiles",
       text: "Chaque matière a sa tuile. Clique dessus pour l'ouvrir et commencer à réviser.",
-      tips: ["L'étoile ★ met une matière en favori : elle passe en premier", "En bas de la tuile, indique où tu en es : Pas fait, En cours ou Fait", "Les filtres en haut n'affichent que tes favoris ou un statut"] },
+      tips: ["L'étoile met une matière en favori : elle passe en premier", "En bas de la tuile, indique où tu en es : Pas fait, En cours ou Fait", "Les filtres en haut n'affichent que tes favoris ou un statut"] },
     { ico: "book", title: "1. Lis les fiches de cours",
       text: "Chaque chapitre a sa fiche : un résumé, les points clés, les définitions et ce qu'il faut retenir. C'est le point de départ.",
       tips: ["Choisis un chapitre en haut de la page", "Un bouton t'emmène ensuite vers les flashcards de ce chapitre"] },
@@ -744,7 +744,7 @@ window.App = (function () {
       tips: ["+1 si tout est juste, +½ si c'est incomplet, 0 en cas d'erreur", "À la fin : ta note sur 20, un petit message et la correction de chaque question", "Toutes les 10 questions, un mot d'encouragement apparaît (désactivable)"] },
     { ico: "sparkle", title: "Prof Susuzouzou",
       text: "Ton prof particulier répond à tes questions à partir de ton cours. Il t'explique, il t'interroge et il te donne des méthodes. Toutes tes conversations sont gardées, comme dans une messagerie.",
-      tips: ["« Nouvelle conversation » n'efface rien : les anciennes restent dans la liste à gauche", "Les boutons ✨ des flashcards et du QCM l'ouvrent directement ; « Revenir où j'en étais » te ramène à ta carte", "Il a besoin d'Internet ; une réponse peut prendre quelques secondes"] },
+      tips: ["« Nouvelle conversation » n'efface rien : les anciennes restent dans la liste à gauche", "Les boutons « Demander à Prof Susuzouzou » des flashcards et du QCM l'ouvrent directement ; « Revenir où j'en étais » te ramène à ta carte", "Il a besoin d'Internet ; une réponse peut prendre quelques secondes"] },
     { ico: "chart", title: "Ton temps et tes progrès",
       text: "Le temps de révision est compté tout seul quand tu travailles une matière. Ton accueil montre ton objectif du jour, ta série de jours et un graphique de chaque profil.",
       tips: ["« Statistiques » : temps par cours, total, notes de QCM", "Indique la date de ton partiel sur la page d'une matière : un compte à rebours s'affiche", "« Reprendre » te ramène à la carte ou à la question où tu t'étais arrêté"] },

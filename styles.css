@@ -1812,3 +1812,7 @@ a.ib-item:hover { background: var(--hover); }
   .pres.on i::after { display: none; }
 }
 .nsb-person.is-typing small { color: var(--accent-text); font-weight: 650; }
+
+/* Point important du cours (anciennement l'émoji étoile) : vraie icône */
+.key-star { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; margin: 0 .1em; vertical-align: -.18em; color: var(--accent-text); }
+.key-star .ico { width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 1.2; }

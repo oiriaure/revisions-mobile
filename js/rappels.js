@@ -56,7 +56,7 @@ window.Rappels = (function () {
       <details class="rp" ${k === 0 || st.chapter !== "all" ? "open" : ""}>
         <summary>
           <span class="chip-cat">${esc(r.chap)}</span>
-          <span class="rp-title">${esc(r.titre)}</span>
+          <span class="rp-title">${U.marks(esc(r.titre))}</span>
           ${icon("right", "rp-chev")}
         </summary>
         <div class="rp-body selectable">

@@ -67,6 +67,7 @@ window.Assistant = (function () {
       "",
       "Forme :",
       "- Français, phrases courtes, listes, **gras** pour les notions clés. 12 lignes maximum, sauf si on te demande plus.",
+      "- Jamais d'émojis ni de pictogrammes : un ton professionnel et chaleureux, avec des mots.",
       "- Formules : écris-les en LaTeX entre dollars, elles s'affichent comme sur une feuille. Exemple : $R = \\dfrac{\\rho L}{S}$ ou, centrée, $$U_i = E \\cdot \\dfrac{R_i}{R_1 + R_i}$$. N'utilise jamais le symbole $ pour autre chose.",
       "",
       course

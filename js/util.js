@@ -29,11 +29,18 @@
     return out + fmt(s.slice(last));
   }
 
+  /* Pas d'émojis dans l'application : ⭐ (point important du cours) devient une vraie icône,
+     les autres sont retirés. Les flèches (↔), ✓ et ✕ restent : ce sont des symboles, pas des émojis. */
+  const EMOJI = /[\u{1F000}-\u{1FAFF}☀-⛿✅✨❌❎❓-❗❣❤➕-➗➰➿⬅-⬇⬛⬜⭐⭕]️?(‍[\u{1F000}-\u{1FAFF}☀-➿]️?)*|️/gu;
+  const marks = html => String(html).replace(/\s*⭐️?\s*/g, (m, i, all) =>
+    (i > 0 ? " " : "") + `<span class="key-star" title="Point important">${icon("star")}</span>` + (i + m.length < all.length ? " " : "")).replace(EMOJI, "");
+  const noEmoji = s => String(s == null ? "" : s).replace(/\s*⭐️?/g, "").replace(EMOJI, "").replace(/\s{2,}/g, " ").trim();
+
   /* Texte enrichi minimal : **gras**, *italique*, retours à la ligne, formules */
-  const richText = s => esc(s)
+  const richText = s => marks(esc(s)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>")
-    .replace(/\n/g, "<br>");
+    .replace(/\n/g, "<br>"));
   const rich = s => {
     s = String(s == null ? "" : s);
     if (!s.includes("$")) return richText(s);
@@ -209,10 +216,10 @@
 
   /* Markdown minimal et sûr (texte échappé d'abord) pour les réponses de l'assistant */
   function md(src) {
-    const fmtInline = s => esc(s)
+    const fmtInline = s => marks(esc(s)
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>");
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>"));
     const inline = s => withMath(s, fmtInline);
     let text = String(src || "").replace(/\r/g, "")
       .replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => "$$" + x.replace(/\n/g, " ") + "$$")
@@ -236,5 +243,5 @@
     return html;
   }
 
-  window.U = { $, $$, esc, rich, plain, tex, md, Store, shuffle, chaptersOf, replay, screenFlash, confetti, icon };
+  window.U = { $, $$, esc, rich, plain, tex, md, marks, noEmoji, Store, shuffle, chaptersOf, replay, screenFlash, confetti, icon };
 })();

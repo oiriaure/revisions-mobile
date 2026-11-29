@@ -98,29 +98,51 @@ window.Plan = (function () {
     return "Programme à venir";
   }
 
-  function summaryHTML() {
-    const items = itemsOf(st.pid).filter(it => !it.virtual);
-    const m = monday(today()), e = addDays(m, 6);
-    const wk = items.filter(it => it.date >= m && it.date <= e);
-    const done = wk.filter(it => it.done).length;
-    const late = items.filter(it => !it.done && it.date < today() && it.date >= addDays(today(), -21));
-    const next = exams(st.pid).filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0];
-    const left = next ? Math.round((parse(next.date) - parse(today())) / 864e5) : null;
-    const mins = wk.reduce((a, it) => a + (it.dur || 0), 0);
-    return `<div class="cal-summary">
-      <div class="cs-item">${icon("check")}<span><small>Cette semaine</small><b>${done} / ${wk.length} séance${wk.length > 1 ? "s" : ""}</b></span>
-        <span class="cs-bar"><i style="width:${wk.length ? Math.round(done / wk.length * 100) : 0}%"></i></span></div>
-      <div class="cs-item">${icon("clock")}<span><small>Temps prévu cette semaine</small><b>${mins ? durTxt(mins) : "—"}</b></span></div>
-      <div class="cs-item${left != null && left <= 7 ? " soon" : ""}">${icon("target")}<span><small>Prochain partiel</small><b>${next ? `${esc(subject(next.sid).title)} · ${left === 0 ? "aujourd'hui" : left === 1 ? "demain" : `dans ${left} j`}` : "Aucune date"}</b></span></div>
-      ${late.length ? `<button class="cs-item cs-late" data-cal="late">${icon("reset")}<span><small>${late.length} séance${late.length > 1 ? "s" : ""} en retard</small><b>Reporter à aujourd'hui</b></span></button>` : ""}
-    </div>`;
+  /* Nombre de jours avant une date (0 = aujourd'hui) et libellé « dans N jours » */
+  const daysTo = s => Math.round((parse(s) - parse(today())) / 864e5);
+  const whenTxt = n => n === 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`;
+
+  /* Bloc « Aujourd'hui » : même rendu que la carte de l'Accueil (todayListHTML) */
+  function calTodayHTML() {
+    const prof = profile(st.pid);
+    const { list, late } = todayParts(prof, 21);
+    return `<section class="card-box plan-card cal-today">
+      <div class="card-head"><h3>${icon("calendar")}Aujourd'hui</h3><small class="ct-date">${esc(parse(today()).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}</small></div>
+      ${list.length ? todayListHTML(prof, list, 0) : `<p class="feed-empty">Rien de prévu aujourd'hui.</p>
+        <button class="btn small" data-cal="add">${icon("plus")}Ajouter une séance</button>`}
+      ${late ? `<button class="btn small ct-late" data-cal="late">${icon("reset")}Reporter ${late} séance${late > 1 ? "s" : ""} en retard à aujourd'hui</button>` : ""}
+    </section>`;
   }
+
+  /* Bloc « Prochains partiels » : 3 au plus, en rouge à 7 jours ou moins */
+  function examsHTML() {
+    const next = exams(st.pid).filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+    return `<section class="card-box cal-exams">
+      <div class="card-head"><h3>${icon("target")}Prochains partiels</h3>${next.length ? `<button class="chip-btn" data-cal="dates">Modifier</button>` : ""}</div>
+      ${next.length ? `<div class="cx-list">${next.map(x => {
+        const S = subject(x.sid), n = daysTo(x.date);
+        return `<a class="cx-row${n <= 7 ? " soon" : ""}" href="#/${st.pid}/${esc(x.sid)}" style="--c:${S.color}"><i class="cx-dot"></i><span>${esc(S.title)} · ${whenTxt(n)}</span></a>`;
+      }).join("")}</div>`
+      : `<p class="feed-empty">Ajoute la date de tes partiels pour que le programme s'adapte.</p>
+        <button class="btn small" data-cal="dates">${icon("plus")}Ajouter une date</button>`}
+    </section>`;
+  }
+
+  /* « Comment ça marche ? » : 3 étapes, repliable (ouverte quand le calendrier est vide) */
+  const howHTML = open => `<details class="cal-how"${open ? " open" : ""}>
+      <summary>${icon("bulb")}Comment ça marche ?</summary>
+      <ol class="how-steps">
+        <li><span class="step-ico">${icon("target")}</span><span><b>Ajoute tes partiels</b><small>Une date par matière.</small></span></li>
+        <li><span class="step-ico">${icon("calendar")}</span><span><b>Choisis tes jours</b><small>Et le temps que tu as chaque jour.</small></span></li>
+        <li><span class="step-ico">${icon("check")}</span><span><b>Coche tes séances</b><small>Elles se cochent aussi toutes seules après un QCM ou des flashcards.</small></span></li>
+      </ol>
+    </details>`;
 
   function render() {
     if (!st) return;
     const box = $(".cal-mode", st.el);
     const all = st.ui.scope === "all";
-    const empty = !load(st.pid).items.length;
+    const empty = !load(st.pid).items.length && !all;
     box.innerHTML = `
       <div class="toolbar">
         <h2 class="toolbar-title">${icon("calendar")}Calendrier</h2>
@@ -129,17 +151,21 @@ window.Plan = (function () {
             <button data-cal-scope="me" aria-pressed="${!all}">Mon calendrier</button>
             <button data-cal-scope="all" aria-pressed="${all}">Tous les profils</button>
           </div>
-          <button class="btn primary" data-cal="gen">${icon("sparkle")}<span>Organiser mon programme</span></button>
+          ${all || empty ? "" : `<button class="btn cal-gen-btn" data-cal="gen">${icon("sparkle")}<span>Organiser mon programme</span></button>`}
         </div>
       </div>
       ${all ? `<div class="cal-people">${PROFILES.map(p => `<button class="filter-chip person" data-cal-show="${p.id}" aria-pressed="${st.ui.show.includes(p.id)}" style="--pc:${p.color}">${Social.avatar(p, "xxs")}${esc(p.name)}</button>`).join("")}
-        <small>Les séances des autres profils sont en lecture seule.</small></div>` : summaryHTML()}
-      ${empty && !all ? `<div class="cal-hero">
-        <span class="step-ico">${icon("sparkle")}</span>
-        <span><b>Crée ton programme de révision en 1 minute</b><small>Choisis tes matières, tes jours et ton temps disponible : les séances sont réparties jusqu'à tes partiels. Tu pourras tout modifier ensuite.</small></span>
-        <button class="btn primary" data-cal="gen">Organiser mon programme</button>
-      </div>` : ""}
-      <div class="cal-bar">
+        <small>Les séances des autres profils sont en lecture seule.</small></div>` : ""}
+      ${empty ? `<div class="cal-hero cal-empty">
+        <span class="step-ico">${icon("calendar")}</span>
+        <span><b>Ton calendrier est vide.</b><small>Dis-moi quand sont tes partiels, je te prépare un programme de révision.</small></span>
+        <button class="btn primary" data-cal="gen">${icon("sparkle")}Organiser mon programme</button>
+      </div>
+      <div class="cal-top">${examsHTML()}</div>
+      ${howHTML(true)}
+      <button class="btn subtle cal-add-self" data-cal="add">${icon("plus")}Ajouter une séance toi-même</button>` : ""}
+      ${!all && !empty ? `<div class="cal-top">${calTodayHTML()}${examsHTML()}</div>` : ""}
+      ${empty ? "" : `<div class="cal-bar">
         <div class="cal-nav">
           ${st.ui.view === "list" ? "" : `<button class="icon-btn" data-cal="prev" title="Précédent">${icon("left")}</button>
           <button class="btn small" data-cal="today">Aujourd'hui</button>
@@ -154,7 +180,8 @@ window.Plan = (function () {
         ${all ? "" : `<button class="btn subtle" data-cal="ics" title="Exporter vers l'agenda du téléphone ou de l'ordinateur (.ics)">${icon("download")}<span>Exporter</span></button>
         <button class="btn" data-cal="add">${icon("plus")}<span>Ajouter</span></button>`}
       </div>
-      <div class="cal-body cal-${st.ui.view}${all ? " cal-all" : ""}">${st.ui.view === "month" ? monthHTML() : st.ui.view === "week" ? weekHTML() : listHTML()}</div>`;
+      <div class="cal-body cal-${st.ui.view}${all ? " cal-all" : ""}">${st.ui.view === "month" ? monthHTML() : st.ui.view === "week" ? weekHTML() : listHTML()}</div>
+      ${all ? "" : howHTML(false)}`}`;
   }
 
   const pillHTML = (it, cls = "") => {
@@ -225,8 +252,8 @@ window.Plan = (function () {
     const late = items.filter(it => !it.virtual && !it.done && it.date < t && it.date >= addDays(t, -21) && it.pid === st.pid);
     const next = items.filter(it => it.date >= t && it.date <= addDays(t, 45));
     const days = [...new Set(next.map(it => it.date))];
-    if (!days.length && !late.length) return `<div class="empty">${icon("calendar", "empty-ico")}<h3>Rien de prévu pour l'instant</h3><p>Ajoute une séance ou laisse l'application organiser ton programme jusqu'à tes partiels.</p>
-      <button class="btn primary" data-cal="gen" style="margin-top:16px">${icon("sparkle")}Organiser mon programme</button></div>`;
+    if (!days.length && !late.length) return `<div class="empty">${icon("calendar", "empty-ico")}<h3>Rien de prévu dans les 45 prochains jours</h3>
+      ${st.ui.scope === "me" ? `<button class="btn" data-cal="add" style="margin-top:16px">${icon("plus")}Ajouter une séance</button>` : ""}</div>`;
     return (late.length ? `<div class="cl-day late"><h3>${icon("reset")}En retard <button class="chip-btn" data-cal="late">Tout reporter à aujourd'hui</button></h3>${late.map(cardHTML).join("")}</div>` : "") +
       days.map(d => `<div class="cl-day${d === t ? " today" : ""}"><h3>${esc(dayLabel(d, true))}</h3>${next.filter(it => it.date === d).map(cardHTML).join("")}</div>`).join("");
   }
@@ -286,6 +313,7 @@ window.Plan = (function () {
       else if (act === "today") { st.anchor = today(); render(); }
       else if (act === "add") openItem(null, st.ui.view === "month" && st.anchor.slice(0, 7) !== today().slice(0, 7) ? st.anchor : today());
       else if (act === "gen") openGen();
+      else if (act === "dates") openGen({ dates: true });
       else if (act === "late") reportLate();
       else if (act === "ics") {
         const url = URL.createObjectURL(new Blob([ics(st.pid)], { type: "text/calendar" }));
@@ -342,7 +370,12 @@ window.Plan = (function () {
     m.addEventListener("mousedown", e => { if (e.target === m) closeDialog(); });
     return m;
   }
-  function closeDialog() { const m = document.getElementById("cal-dlg"); if (m) m.remove(); }
+  let staleBehind = false;   // une date de partiel a changé pendant que la feuille était ouverte
+  function closeDialog() {
+    const m = document.getElementById("cal-dlg");
+    if (m) m.remove();
+    if (staleBehind) { staleBehind = false; if (st) render(); }
+  }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("cal-dlg")) { e.stopPropagation(); closeDialog(); } }, true);
 
   function openItem(id, date, owner, preset) {
@@ -428,92 +461,160 @@ window.Plan = (function () {
     $("#cal-dlg").addEventListener("click", e => { if (e.target.closest("[data-dlg=cancel], a")) closeDialog(); });
   }
 
-  /* ---------------- Organiser mon programme ---------------- */
-  function openGen() {
+  /* ---------------- Organiser mon programme ----------------
+     3 questions (dates des partiels, jours, temps par jour) ; le reste dans « Options avancées ».
+     Les dates de partiel sont enregistrées tout de suite sur la matière (rev:<profil>:subjmeta),
+     le même endroit que la page de la matière : un seul stockage, visible des deux côtés. */
+  function openGen(opt) {
+    opt = opt || {};
     const pid = st.pid, subs = subjectsOf(pid).filter(s => s.flash.length || s.qcm.length || s.rappels.length);
-    const meta = Store.get(`rev:${pid}:subjmeta`, {});
     if (!subs.length) { App.toast("Aucune matière avec du contenu pour l'instant"); return; }
+    const mk = `rev:${pid}:subjmeta`;
+    const examOf = sid => (Store.get(mk, {})[sid] || {}).exam || "";
     const t = today();
-    const lastExam = subs.map(s => (meta[s.id] || {}).exam).filter(x => x && x > t).sort().pop();
     const prev = load(pid).opts || {};
-    const o = Object.assign({ from: t, to: lastExam || addDays(t, 20), days: [1, 1, 1, 1, 1, 1, 0], perDay: 90, slot: 45, start: "18:00", spaced: true, finalQcm: true, fill: true, prio: {}, off: {} }, prev, { from: t });
-    if (o.to < t) o.to = lastExam || addDays(t, 20);
+    const o = Object.assign({ days: [1, 1, 1, 1, 1, 1, 0], perDay: 90, slot: 45, start: "18:00", spaced: true, finalQcm: true, fill: false, prio: {}, off: {} }, prev);
+    const PER = [30, 45, 60, 90, 120, 180, 240];
+    if (!PER.includes(o.perDay)) { PER.push(o.perDay); PER.sort((a, b) => a - b); }
+    const SLOTS = [25, 30, 45, 60, 90];
+    const rowSub = ex => !ex ? "Pas de partiel" : ex < t ? "Partiel passé" : whenTxt(daysTo(ex)).replace(/^./, c => c.toUpperCase());
     const m = dialog(`
       <div class="dialog-head"><h2>${icon("sparkle")}Organiser mon programme</h2></div>
-      <form class="dialog-body gen-form">
-        <p class="gen-intro">Les séances sont réparties entre tes matières selon les dates de partiel : d'abord les fiches, puis les flashcards et les QCM de chaque chapitre, avec des révisions espacées pour bien retenir.</p>
-        <div class="f-grid two">
-          <label class="f-row"><span>Du</span><input type="date" name="from" value="${o.from}"></label>
-          <label class="f-row"><span>Au</span><input type="date" name="to" value="${o.to}"></label>
-        </div>
-        <div class="f-row"><span>Jours de révision</span><div class="day-chips">${DAYS.map((d, i) => `<button type="button" data-gday="${i}" aria-pressed="${!!o.days[i]}" title="${d}">${d.slice(0, 2)}</button>`).join("")}</div></div>
-        <div class="f-grid">
-          <label class="f-row"><span>Temps par jour</span><select name="perDay">${[30, 45, 60, 90, 120, 150, 180, 240, 300].map(v => `<option value="${v}"${v === o.perDay ? " selected" : ""}>${durTxt(v)}</option>`).join("")}</select></label>
-          <label class="f-row"><span>Séance de</span><select name="slot">${[25, 30, 45, 60, 90].map(v => `<option value="${v}"${v === o.slot ? " selected" : ""}>${durTxt(v)}</option>`).join("")}</select></label>
-          <label class="f-row"><span>À partir de</span><input type="time" name="start" value="${o.start}"></label>
-        </div>
-        <div class="f-row"><span>Matières</span>
-          <div class="gen-subs">${subs.map(s => {
-            const ex = (meta[s.id] || {}).exam;
-            return `<div class="gen-sub" style="--sc:${s.color}">
-              <label><input type="checkbox" data-gsub="${s.id}"${o.off[s.id] ? "" : " checked"}><b>${esc(s.title)}</b></label>
-              <input type="date" data-gexam="${s.id}" value="${esc(ex || "")}" title="Date du partiel">
-              <select data-gprio="${s.id}"><option value="1">Normale</option><option value="2"${o.prio[s.id] === 2 ? " selected" : ""}>Prioritaire</option><option value="0.6"${o.prio[s.id] === 0.6 ? " selected" : ""}>Légère</option></select>
-            </div>`;
+      <form class="dialog-body gen-form" novalidate>
+        <section class="gen-block">
+          <h3>Quand sont tes partiels ?</h3>
+          <div class="gen-exams">${subs.map(s => {
+            const ex = examOf(s.id);
+            return `<label class="gen-exam${!ex || ex <= t ? " none" : ""}" style="--sc:${s.color}">
+                <i class="gx-dot"></i><span class="gx-name"><b>${esc(s.title)}</b><small data-gsub="${s.id}">${rowSub(ex)}</small></span>
+                <input type="date" data-gexam="${s.id}" value="${esc(ex)}" min="${t}" aria-label="Date du partiel de ${esc(s.title)}">
+              </label>
+              <p class="gx-err" data-gerr="${s.id}" hidden>Cette date est déjà passée. Choisis une date à venir.</p>`;
           }).join("")}</div>
-          <small class="f-hint">Indique la date de chaque partiel : la matière est terminée la veille.</small>
-        </div>
-        <div class="pref-list gen-opts">
-          <label class="pref-row"><div><b>Révisions espacées</b><small>Revoir chaque chapitre 2 et 6 jours plus tard</small></div><input type="checkbox" class="switch" name="spaced"${o.spaced ? " checked" : ""}></label>
-          <label class="pref-row"><div><b>QCM complet avant le partiel</b><small>Un examen blanc sur tout le cours</small></div><input type="checkbox" class="switch" name="finalQcm"${o.finalQcm ? " checked" : ""}></label>
-          <label class="pref-row"><div><b>Compléter les jours libres</b><small>Révisions et QCM d'entraînement une fois les chapitres vus</small></div><input type="checkbox" class="switch" name="fill"${o.fill ? " checked" : ""}></label>
-        </div>
-        <div class="gen-preview"></div>
+        </section>
+        <section class="gen-block">
+          <h3>Quels jours réviser ?</h3>
+          <div class="day-chips">${DAYS.map((d, i) => `<button type="button" data-gday="${i}" aria-pressed="${!!o.days[i]}" aria-label="${d}">${d.slice(0, 2)}</button>`).join("")}</div>
+        </section>
+        <section class="gen-block">
+          <h3>Combien de temps par jour ?</h3>
+          <div class="day-chips gen-per">${PER.map(v => `<button type="button" data-gper="${v}" aria-pressed="${v === o.perDay}">${durTxt(v)}</button>`).join("")}</div>
+        </section>
+        <div class="gen-preview" aria-live="polite"></div>
+        <details class="gen-adv">
+          <summary>Options avancées</summary>
+          <div class="gen-adv-body">
+            <div class="f-row"><span>Priorité par matière</span>
+              <div class="gen-prios">${subs.map(s => `<label class="gen-prio" style="--sc:${s.color}"><span>${esc(s.title)}</span>
+                <select data-gprio="${s.id}"><option value="1">Normale</option><option value="2"${o.prio[s.id] === 2 ? " selected" : ""}>Prioritaire</option><option value="0.6"${o.prio[s.id] === 0.6 ? " selected" : ""}>Légère</option><option value="off"${o.off[s.id] ? " selected" : ""}>Ne pas planifier</option></select></label>`).join("")}</div>
+            </div>
+            <div class="f-grid two">
+              <label class="f-row"><span>Durée d'une séance</span><select name="slot">${SLOTS.map(v => `<option value="${v}"${v === o.slot ? " selected" : ""}>${durTxt(v)}</option>`).join("")}</select></label>
+              <label class="f-row"><span>Heure de début</span><input type="time" name="start" value="${esc(o.start)}"></label>
+            </div>
+            <div class="f-grid two">
+              <label class="f-row"><span>Du</span><input type="date" name="from" value="${t}"></label>
+              <label class="f-row"><span>Au</span><input type="date" name="to" value=""></label>
+            </div>
+            <div class="pref-list gen-opts">
+              <label class="pref-row"><div><b>Révisions espacées</b><small>Revoir chaque chapitre 2 et 6 jours plus tard</small></div><input type="checkbox" class="switch" name="spaced"${o.spaced ? " checked" : ""}></label>
+              <label class="pref-row"><div><b>QCM complet avant le partiel</b><small>Un examen blanc sur tout le cours</small></div><input type="checkbox" class="switch" name="finalQcm"${o.finalQcm ? " checked" : ""}></label>
+              <label class="pref-row"><div><b>Compléter les jours libres</b><small>Révisions et QCM d'entraînement une fois les chapitres vus</small></div><input type="checkbox" class="switch" name="fill"${o.fill ? " checked" : ""}></label>
+            </div>
+          </div>
+        </details>
+        <p class="gen-keep">Tes séances ajoutées à la main et celles déjà faites sont gardées.</p>
       </form>
-      <div class="dialog-foot"><span class="gen-keep">Tes séances ajoutées à la main et celles déjà faites sont gardées.</span><span class="spacer"></span><button class="btn" data-dlg="cancel">Annuler</button><button class="btn primary" data-dlg="ok">${icon("sparkle")}Créer le programme</button></div>`, "gen-dialog");
-    const f = $("form", m);
+      <div class="dialog-foot"><button class="btn" data-dlg="cancel">Annuler</button><button class="btn primary" data-dlg="ok" disabled>${icon("sparkle")}Créer le programme</button></div>`, "gen-dialog");
+    const f = $("form", m), okBtn = $("[data-dlg=ok]", m);
+    let per = o.perDay, toDirty = false;
+    const errTimers = {};
+
+    /* Période déduite : d'aujourd'hui à la veille du dernier partiel (modifiable dans les options avancées) */
+    const lastExam = () => subs.map(s => examOf(s.id)).filter(x => x && x > t).sort().pop();
+    const syncTo = () => { if (!toDirty) { const l = lastExam(); f.to.value = l ? addDays(l, -1) : ""; } };
+
     const read = () => {
-      const r = { from: f.from.value, to: f.to.value, perDay: +f.perDay.value, slot: +f.slot.value, start: f.start.value || "18:00",
+      const r = { from: f.from.value || t, to: f.to.value, perDay: per, slot: +f.slot.value, start: f.start.value || "18:00",
         days: $$("[data-gday]", m).map(b => b.getAttribute("aria-pressed") === "true" ? 1 : 0),
         spaced: f.spaced.checked, finalQcm: f.finalQcm.checked, fill: f.fill.checked, prio: {}, off: {}, exams: {} };
-      $$("[data-gsub]", m).forEach(c => { if (!c.checked) r.off[c.dataset.gsub] = true; });
-      $$("[data-gprio]", m).forEach(s => { r.prio[s.dataset.gprio] = +s.value; });
-      $$("[data-gexam]", m).forEach(i => { r.exams[i.dataset.gexam] = i.value || null; });
+      const skip = {};
+      subs.forEach(s => {
+        const v = $(`[data-gprio="${s.id}"]`, m).value;
+        if (v === "off") r.off[s.id] = true; else r.prio[s.id] = +v;
+        const ex = examOf(s.id);
+        r.exams[s.id] = ex || null;
+        if (!ex || ex <= r.from) skip[s.id] = true;              // pas de partiel à venir : matière non planifiée
+      });
+      r.run = Object.assign({}, r, { off: Object.assign({}, r.off, skip) });
+      r.planned = subs.filter(s => !r.run.off[s.id]).length;
       return r;
     };
     const preview = () => {
-      const r = read();
-      const res = build(pid, r);
-      const box = $(".gen-preview", m);
-      if (res.error) { box.innerHTML = `<p class="gp-err">${icon("x")}${esc(res.error)}</p>`; return; }
+      const r = read(), box = $(".gen-preview", m);
+      if (!r.planned) {
+        okBtn.disabled = true;
+        box.innerHTML = `<p class="gp-wait">${icon("target")}<span>Ajoute au moins une date de partiel pour voir ton programme.</span></p>`;
+        return;
+      }
+      const res = build(pid, r.run);
+      if (res.error) { okBtn.disabled = true; box.innerHTML = `<p class="gp-err">${icon("x")}<span>${esc(res.error)}</span></p>`; return; }
+      okBtn.disabled = false;
       const nDays = new Set(res.items.map(i => i.date)).size;
-      box.innerHTML = `<p class="gp-ok">${icon("calendar")}<span><b>${res.items.length} séances</b> sur ${nDays} jour${nDays > 1 ? "s" : ""}${res.missing ? ` · <em>il manque ${res.missing} séance${res.missing > 1 ? "s" : ""} : ajoute du temps par jour ou des jours</em>` : " · tout le programme tient avant les partiels"}</span></p>`;
+      box.innerHTML = `<p class="gp-ok">${icon("calendar")}<span><b>${res.items.length} séances</b> sur ${nDays} jour${nDays > 1 ? "s" : ""}${res.missing ? ` · <em>il manque ${res.missing} séance${res.missing > 1 ? "s" : ""} : ajoute des jours ou du temps par jour</em>` : " · tout le programme tient avant les partiels"}</span></p>`;
     };
+
+    /* Date d'un partiel : enregistrée tout de suite sur la matière */
+    function onExam(i) {
+      const sid = i.dataset.gexam, v = i.value, err = $(`[data-gerr="${sid}"]`, m);
+      clearTimeout(errTimers[sid]);
+      if (v && v < t) {                                          // date passée : rien n'est enregistré
+        errTimers[sid] = setTimeout(() => { err.hidden = false; }, 600);
+        return;
+      }
+      err.hidden = true;
+      const mt = Store.get(mk, {});
+      mt[sid] = Object.assign({}, mt[sid], { exam: v || null });
+      Store.set(mk, mt);
+      staleBehind = true;
+      i.closest(".gen-exam").classList.toggle("none", !v || v <= t);
+      $(`[data-gsub="${sid}"]`, m).textContent = rowSub(v);
+      syncTo();
+      preview();
+    }
+
     m.addEventListener("click", e => {
       const g = e.target.closest("[data-gday]");
       if (g) { g.setAttribute("aria-pressed", g.getAttribute("aria-pressed") !== "true"); preview(); return; }
+      const p = e.target.closest("[data-gper]");
+      if (p) { per = +p.dataset.gper; $$("[data-gper]", m).forEach(b => b.setAttribute("aria-pressed", b === p)); preview(); return; }
       const b = e.target.closest("[data-dlg]");
       if (!b) return;
       if (b.dataset.dlg === "cancel") { closeDialog(); return; }
       const r = read();
-      const res = build(pid, r);
+      if (!r.planned) return;
+      const res = build(pid, r.run);
       if (res.error) { App.toast(res.error); return; }
-      /* dates de partiel saisies ici : enregistrées sur les matières */
-      const mk = `rev:${pid}:subjmeta`, mt = Store.get(mk, {});
-      Object.keys(r.exams).forEach(sid => { mt[sid] = Object.assign({}, mt[sid], { exam: r.exams[sid] }); });
-      Store.set(mk, mt);
       const d = load(pid);
       d.items = d.items.filter(x => !x.gen || x.done || x.date < r.from).concat(res.items);
       d.opts = { days: r.days, perDay: r.perDay, slot: r.slot, start: r.start, spaced: r.spaced, finalQcm: r.finalQcm, fill: r.fill, prio: r.prio, off: r.off, to: r.to };
       save(pid, d);
       closeDialog();
-      st.ui.view = window.MOBILE ? "list" : st.ui.view; st.anchor = r.from; saveUI();
+      st.ui.view = "list"; st.anchor = r.from; saveUI();
       render();
       App.toast(`Programme créé : ${res.items.length} séances`);
     });
-    m.addEventListener("input", preview);
-    m.addEventListener("change", preview);
+    m.addEventListener("change", e => {
+      const i = e.target.closest("[data-gexam]");
+      if (i) { onExam(i); return; }
+      if (e.target.name === "to") toDirty = !!f.to.value;
+      preview();
+    });
+    m.addEventListener("input", e => { if (!e.target.closest("[data-gexam]")) preview(); });
+    f.addEventListener("submit", e => e.preventDefault());
+    syncTo();
     preview();
+    if (opt.dates && !window.MOBILE) setTimeout(() => { const i = $$("[data-gexam]", m).find(x => !x.value) || $("[data-gexam]", m); if (i) i.focus(); }, 40);
   }
 
   /* Répartition des séances (plus urgent d'abord, en alternant les matières) */
@@ -592,23 +693,30 @@ window.Plan = (function () {
   }
 
   /* ---------------- Accueil : séances du jour ---------------- */
-  function todayHTML(prof) {
-    const t = today();
-    const list = itemsOf(prof.id).filter(it => it.date === t);
-    const late = itemsOf(prof.id).filter(it => !it.virtual && !it.done && it.date < t && it.date >= addDays(t, -7)).length;
+  /* Séances du jour + nombre de séances en retard (sur les N derniers jours) */
+  function todayParts(prof, lateDays) {
+    const t = today(), all = itemsOf(prof.id);
+    return { list: all.filter(it => it.date === t), late: all.filter(it => !it.virtual && !it.done && it.date < t && it.date >= addDays(t, -lateDays)).length };
+  }
+  /* Liste des séances du jour avec cases à cocher : partagée par l'Accueil et le calendrier */
+  function todayListHTML(prof, list, late) {
     const done = list.filter(it => it.done).length;
-    return `<div class="card-box plan-card" id="plan-today">
-      <div class="card-head"><h3>${icon("calendar")}Au programme aujourd'hui</h3><a class="chip-btn" href="#/${prof.id}/calendar">Calendrier</a></div>
-      ${list.length ? `<div class="pt-list">${list.map(it => {
+    return `<div class="pt-list">${list.map(it => {
         const S = subject(it.sid), K = KINDS[it.kind] || KINDS.perso;
         const go = S && K.mode ? `#/${prof.id}/${S.id}/${K.mode}` : null;
         return `<div class="pt-item${it.done ? " done" : ""}" style="--c:${colorOf(it)}">
           ${it.virtual ? `<span class="cc-ico">${icon("target")}</span>` : `<label class="cc-check"><input type="checkbox" data-plan-done="${esc(it.id)}" data-pid="${prof.id}"${it.done ? " checked" : ""}><span>${icon("check")}</span></label>`}
-          <span class="pt-txt"><b>${esc(titleOf(it))}</b><small>${it.time ? esc(it.time) + " · " : ""}${S ? esc(S.title) : ""}</small></span>
+          <span class="pt-txt"><b>${esc(titleOf(it))}</b><small>${[it.time ? esc(it.time) : "", S ? esc(S.title) : ""].filter(Boolean).join(" · ")}</small></span>
           ${go && !it.done && !it.virtual ? `<a class="chip-btn" href="${go}"${it.chap ? ` data-chap="${esc(it.chap)}"` : ""}>${icon("play")}Go</a>` : ""}
         </div>`;
       }).join("")}</div>
-      <div class="pt-foot"><span class="cs-bar"><i style="width:${Math.round(done / Math.max(1, list.filter(x => !x.virtual).length) * 100)}%"></i></span><small>${done} / ${list.filter(x => !x.virtual).length} fait${done > 1 ? "es" : "e"}${late ? ` · ${late} en retard` : ""}</small></div>`
+      <div class="pt-foot"><span class="cs-bar"><i style="width:${Math.round(done / Math.max(1, list.filter(x => !x.virtual).length) * 100)}%"></i></span><small>${done} / ${list.filter(x => !x.virtual).length} fait${done > 1 ? "es" : "e"}${late ? ` · ${late} en retard` : ""}</small></div>`;
+  }
+  function todayHTML(prof) {
+    const { list, late } = todayParts(prof, 7);
+    return `<div class="card-box plan-card" id="plan-today">
+      <div class="card-head"><h3>${icon("calendar")}Au programme aujourd'hui</h3><a class="chip-btn" href="#/${prof.id}/calendar">Calendrier</a></div>
+      ${list.length ? todayListHTML(prof, list, late)
       : `<p class="feed-empty">${late ? `${late} séance${late > 1 ? "s" : ""} en retard. ` : "Rien de prévu aujourd'hui. "}<a href="#/${prof.id}/calendar">${load(prof.id).items.length ? "Voir mon calendrier" : "Organiser mon programme de révision"}</a></p>`}
     </div>`;
   }
@@ -616,6 +724,7 @@ window.Plan = (function () {
     const c = e.target.closest("[data-plan-done]");
     if (!c) return;
     toggleDone(c.dataset.pid, c.dataset.planDone, c.checked);
+    if (st && st.el.contains(c)) { render(); return; }               // bloc « Aujourd'hui » du calendrier : toutes les vues
     const card = document.getElementById("plan-today"), p = profile(c.dataset.pid);
     if (card && p) card.outerHTML = todayHTML(p);
   });

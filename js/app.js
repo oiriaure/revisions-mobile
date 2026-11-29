@@ -142,7 +142,9 @@ window.App = (function () {
     const s = Sync.status();
     if (s.error) return "Hors ligne ou erreur (" + s.error + "). Nouvel essai automatique.";
     const n = s.others, h = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    return s.last ? "Activée en direct · à jour à " + h(s.last) + " · " + (n ? n + (n > 1 ? " autres ordinateurs reliés" : " autre ordinateur relié") : "aucun autre ordinateur pour l'instant") : "Activée · connexion…";
+    const kinds = {}; (s.devices || []).forEach(d => { kinds[d.platform] = (kinds[d.platform] || 0) + 1; });
+    const list = Object.entries(kinds).map(([k, c]) => c > 1 ? c + " " + k : k).join(", ");
+    return s.last ? "Activée en direct · à jour à " + h(s.last) + " · " + (n ? "reliée à " + n + (n > 1 ? " autres appareils" : " autre appareil") + " (" + list + ") ces 14 derniers jours" : "aucun autre appareil ces 14 derniers jours") : "Activée · connexion…";
   }
 
   function onPrefClick(e) {

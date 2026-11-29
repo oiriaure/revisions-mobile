@@ -25,7 +25,9 @@ window.Sync = (function () {
     return { repo: a.repo || b.repo || "oiriaure/revisions-sync", token: a.token || b.token || "", branch: a.branch || "main" };
   };
   const CFG = new Proxy({}, { get: (t, k) => conf()[k] });
-  const on = () => !!(CFG.repo && CFG.token);
+  /* Test automatique sur les machines de GitHub (--no-sync) : jamais relié à la synchro */
+  const blocked = !!(window.appWindow && window.appWindow.noSync);
+  const on = () => !blocked && !!(CFG.repo && CFG.token);
   const API = "https://api.github.com";
   const MTIME = "rev:sync:mtime";       // date de modification de chaque donnée
   const PULL_FAST = 3000, PULL_SLOW = 5000;
@@ -294,14 +296,20 @@ window.Sync = (function () {
     return { online: false, at: last ? last.updated : 0, platform: last && last.platform };
   }
 
-  const others = () => {
-    const devs = new Set();
-    Object.values(remote).forEach(byDev => Object.keys(byDev).forEach(d => devs.add(d)));
-    return devs.size;
+  /* Autres appareils vus ces 14 derniers jours (les anciennes installations et les tests ne comptent plus) */
+  const RECENT = 14 * 864e5;
+  const devices = () => {
+    const by = {};
+    Object.values(remote).forEach(byDev => Object.entries(byDev).forEach(([d, x]) => {
+      if (d === device || !x || Date.now() - (x.updated || 0) > RECENT) return;
+      if (!by[d] || (x.updated || 0) > by[d].updated) by[d] = { device: d, platform: x.platform || "Ordinateur", updated: x.updated || 0 };
+    }));
+    return Object.values(by).sort((a, b) => b.updated - a.updated);
   };
+  const others = () => devices().length;
 
   return {
-    init, soon, setActive, presence, enabled: on, status: () => Object.assign({ others: others(), joined }, state), device: () => device,
+    init, soon, setActive, presence, enabled: on, status: () => Object.assign({ others: others(), devices: devices(), joined }, state), device: () => device,
     onUpdate: f => listeners.push(f),
     remoteTimes: pid => Object.values(remote[pid] || {}).map(d => d.time || {}),
     remoteEvents: pid => [].concat(...Object.values(remote[pid] || {}).map(d => d.events || [])),

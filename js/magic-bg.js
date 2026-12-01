@@ -29,7 +29,11 @@ window.MagicBG = (function () {
     addEventListener("resize", () => { if (on) { resize(); if (reduce.matches) frame(performance.now()); } });
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (on) start(); });
     addEventListener("pointermove", onMove, { passive: true });
-    addEventListener("pointerdown", e => burst(e.clientX, e.clientY), { passive: true });
+    addEventListener("pointerdown", e => {
+      burst(e.clientX, e.clientY);
+      /* clic dans le décor (pas sur un bouton ni une carte) : une formule magique s'écrit */
+      if (on && !reduce.matches && window.MagicWorld && !e.target.closest("button, a, input, select, textarea, label, summary, [role=button], .card-box, .dash-card, .tile, .step, .list, .rp, .face, .qcm-card, .modal, #sidebar, #titlebar, .mb-tabs")) MagicWorld.cast(e.clientX, e.clientY);
+    }, { passive: true });
   }
 
   /* ---------------- Mise en place du décor ---------------- */
@@ -73,6 +77,7 @@ window.MagicBG = (function () {
     trail = []; shooting = []; owl = null;
     const now = performance.now() / 1000;
     nextShoot = now + rnd(1.5, 4); nextOwl = now + rnd(6, 12);
+    if (window.MagicWorld) MagicWorld.build(W, H, layout, sm, DPR);
     drawBack();
     drawFront();
   }
@@ -139,7 +144,7 @@ window.MagicBG = (function () {
   function drawFront() {
     const [c, g] = layer();
     const { cw, ch, base, cx } = layout;
-    windows = [];
+    windows = []; layout.towers = [];
     const silhouette = (gg, withWindows) => {
       gg.fillStyle = "#06071a";
       const X = f => cx + f * cw, Y = f => base - f * ch;
@@ -168,6 +173,7 @@ window.MagicBG = (function () {
         gg.fillRect(x + w / 2 - 0.8, top - rh - ch * 0.05, 1.6, ch * 0.05);   // flèche
         if (i === 3) { gg.beginPath(); gg.moveTo(x + w / 2 + 0.8, top - rh - ch * 0.05); gg.lineTo(x + w / 2 + ch * 0.05, top - rh - ch * 0.04); gg.lineTo(x + w / 2 + 0.8, top - rh - ch * 0.03); gg.fill(); }
         if (!withWindows) return;
+        layout.towers[i] = [x + w / 2 + 0.8, top - rh - ch * 0.05];
         const n = Math.max(1, Math.round(fh * 6));
         for (let k = 0; k < n; k++) {
           if (Math.random() < 0.25) continue;
@@ -198,6 +204,7 @@ window.MagicBG = (function () {
       const tx = rnd(0, W * 0.34), ty = base + (H - base) * rnd(0.25, 0.6), th = rnd(14, 34);
       g.beginPath(); g.moveTo(tx, ty - th); g.lineTo(tx - th * 0.3, ty); g.lineTo(tx + th * 0.3, ty); g.closePath(); g.fill();
     }
+    if (window.MagicWorld) MagicWorld.front(g);
     front = c;
   }
 
@@ -254,7 +261,10 @@ window.MagicBG = (function () {
       g.fillStyle = `rgba(255,255,255,${k})`; g.beginPath(); g.arc(s.x, s.y, 1.8, 0, 6.28); g.fill();
     });
 
-    /* chouette qui traverse le ciel */
+    /* nuages, éclair, phénix, joueur sur son balai, balle dorée */
+    if (window.MagicWorld) MagicWorld.sky(g, T, dt);
+
+    /* chouette blanche qui porte une lettre */
     if (!owl && T > nextOwl) owl = { x: W + 40, y: rnd(H * 0.12, H * 0.38), v: rnd(70, 110), s: rnd(0.8, 1.3), ph: Math.random() * 6 };
     if (owl) {
       owl.x -= owl.v * dt; owl.y += Math.sin(T * 1.3 + owl.ph) * 0.3;
@@ -281,6 +291,9 @@ window.MagicBG = (function () {
       g.fillStyle = `rgba(255,190,90,${0.18 * f})`;
       g.fillRect(w.x - 2 + Math.sin(T * 2 + w.ph) * 1.5, ry, w.w + 4, 1.4);
     });
+    /* bannières, train, cabane, saule, cerf argenté */
+    if (window.MagicWorld) MagicWorld.ground(g, T, dt);
+
     /* scintillement de la lune sur l'eau */
     const m = layout.moon;
     for (let i = 0; i < 14; i++) {
@@ -330,6 +343,8 @@ window.MagicBG = (function () {
       if (p.star) { g.fillRect(p.x - p.r * 3 * k, p.y - 0.4, p.r * 6 * k, 0.8); g.fillRect(p.x - 0.4, p.y - p.r * 3 * k, 0.8, p.r * 6 * k); }
     });
     g.globalCompositeOperation = "source-over";
+    /* clés ailées, formules magiques */
+    if (window.MagicWorld) MagicWorld.air(g, T, dt);
   }
 
   function drawCandle(g, c) {
@@ -364,18 +379,33 @@ window.MagicBG = (function () {
     g.restore();
   }
 
+  /* Chouette blanche (harfang) qui porte une lettre cachetée */
   function drawOwl(g, x, y, s, flap) {
     g.save(); g.translate(x, y); g.scale(s, s);
-    g.fillStyle = "#070818"; g.strokeStyle = "rgba(150,160,255,0.35)"; g.lineWidth = 0.8;
+    g.globalCompositeOperation = "lighter";
+    const gl = g.createRadialGradient(0, 0, 0, 0, 0, 30);
+    gl.addColorStop(0, "rgba(220,230,255,0.18)"); gl.addColorStop(1, "rgba(220,230,255,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, 30, 0, 6.28); g.fill();
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#eef0f7"; g.strokeStyle = "rgba(150,160,200,0.7)"; g.lineWidth = 0.6;
     const wy = flap * 9;
     g.beginPath();   // ailes
     g.moveTo(-2, 0); g.quadraticCurveTo(-14, -6 - wy, -26, -2 - wy * 1.2); g.quadraticCurveTo(-16, 2, -4, 5);
     g.moveTo(2, 0); g.quadraticCurveTo(14, -6 - wy, 26, -2 - wy * 1.2); g.quadraticCurveTo(16, 2, 4, 5);
     g.fill(); g.stroke();
+    g.fillStyle = "rgba(90,95,120,0.5)";   // mouchetures
+    [[-14, -3 - wy * 0.6], [-20, -2 - wy * 0.9], [14, -3 - wy * 0.6], [20, -2 - wy * 0.9], [-2, 4], [2, 8]].forEach(([dx, dy]) => g.fillRect(dx, dy, 1.6, 1));
+    g.fillStyle = "#f4f5fa";
     g.beginPath(); g.ellipse(0, 3, 5.5, 8, 0, 0, 6.28); g.fill(); g.stroke();   // corps
-    g.beginPath(); g.arc(-1, -5, 4.5, 0, 6.28); g.fill();                         // tête
-    g.beginPath(); g.moveTo(-4.5, -8); g.lineTo(-5.5, -12); g.lineTo(-2.5, -9); g.moveTo(1.5, -9); g.lineTo(2.5, -12.5); g.lineTo(3.5, -8); g.fill();
-    g.fillStyle = "rgba(255,210,90,0.9)"; g.beginPath(); g.arc(-3, -5.5, 0.9, 0, 6.28); g.arc(0.8, -5.5, 0.9, 0, 6.28); g.fill();   // yeux
+    g.beginPath(); g.arc(-1, -5, 4.5, 0, 6.28); g.fill(); g.stroke();             // tête ronde, sans aigrettes
+    g.fillStyle = "#e6a21a"; g.beginPath(); g.arc(-2.9, -5.6, 1.1, 0, 6.28); g.arc(0.9, -5.6, 1.1, 0, 6.28); g.fill();   // yeux dorés
+    g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(-2.9, -5.6, 0.45, 0, 6.28); g.arc(0.9, -5.6, 0.45, 0, 6.28); g.fill();
+    /* lettre */
+    g.save(); g.translate(0, 13); g.rotate(Math.sin(flap * 2) * 0.12);
+    g.fillStyle = "#efe2bd"; g.fillRect(-6, 0, 12, 8);
+    g.strokeStyle = "rgba(120,95,50,0.8)"; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-6, 0); g.lineTo(0, 4.5); g.lineTo(6, 0); g.stroke();
+    g.fillStyle = "#a3151a"; g.beginPath(); g.arc(0, 4.5, 1.6, 0, 6.28); g.fill();   // cachet de cire
+    g.restore();
     g.restore();
   }
 
@@ -423,5 +453,7 @@ window.MagicBG = (function () {
     return +ms.toFixed(2);
   }
 
-  return { set, active: () => on, bench };
+  const summon = () => { nextOwl = 0; nextShoot = 0; if (window.MagicWorld) MagicWorld.summon(); };
+
+  return { set, active: () => on, bench, summon };
 })();

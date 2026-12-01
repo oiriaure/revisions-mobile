@@ -1857,3 +1857,7 @@ a.ib-item:hover { background: var(--hover); }
 .mini.magic s { position: absolute; left: 40%; right: 8%; bottom: 0; height: 16px; background: #05061a; clip-path: polygon(0 100%, 0 40%, 10% 40%, 14% 0, 18% 40%, 40% 40%, 46% 10%, 52% 40%, 74% 40%, 80% 20%, 86% 40%, 100% 40%, 100% 100%); }
 .mini.magic s::before { content: ""; position: absolute; left: 30%; top: 55%; width: 3px; height: 4px; background: #ffc45c; box-shadow: 10px 0 #ffc45c, 22px 1px #ffc45c; }
 @media (max-width: 560px) { .theme-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Poudlard : titres en lettres de grimoire dorées */
+:root[data-theme="magic"] :is(.page-head h1, .toolbar-title, .prefs-head h2, .profiles-head h1) { font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; letter-spacing: .01em; }
+:root[data-theme="magic"] :is(.page-head h1, .toolbar-title) { color: #f3dc9a; }
+:root[data-theme="magic"] .card-head h3 { font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }

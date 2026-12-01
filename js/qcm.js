@@ -63,6 +63,7 @@ window.Qcm = (function () {
               <span class="counter ok" title="Justes">${icon("check")}<b class="qcm-nok">0</b></span>
               <span class="counter part" title="Partielles">½<b class="qcm-npart">0</b></span>
               <span class="counter ko" title="Fausses">${icon("x")}<b class="qcm-nko">0</b></span>
+              <span class="counter qcm-buse" title="Grade B.U.S.E. actuel" hidden></span>
             </div>
           </div>
           <div class="progress"><div class="progress-fill qcm-prog"></div></div>
@@ -90,6 +91,7 @@ window.Qcm = (function () {
         <div class="modal qcm-modal" hidden>
           <div class="dialog result-dialog">
             <div class="result-ico">${icon("award")}</div>
+            <div class="qcm-seal"></div>
             <h2>QCM terminé</h2>
             <div class="qcm-big"></div>
             <div class="qcm-mention"></div>
@@ -266,6 +268,8 @@ window.Qcm = (function () {
     q(".qcm-nok").textContent = st.nOk;
     q(".qcm-npart").textContent = st.nPart;
     q(".qcm-nko").textContent = st.nKo;
+    const done = st.nOk + st.nPart + st.nKo, gb = q(".qcm-buse");
+    if (gb) { gb.hidden = !done; if (done) gb.innerHTML = U.buseTag(st.pts / done * 20); }
     if (anim) replay(q(".qcm-chip-note"), "bump");
   }
 
@@ -399,6 +403,8 @@ window.Qcm = (function () {
     const n20 = Math.round(r * 200) / 10;
     const fr = n => n.toString().replace(".", ",");
     q(".qcm-big").innerHTML = `${fr(n20)}<small> / 20</small>`;
+    const bz = U.buse(n20);
+    q(".qcm-seal").innerHTML = `<span class="seal seal-${bz.g}"><b>${bz.g}</b></span><small>B.U.S.E. · ${bz.label}</small>`;
     q(".qcm-mention").innerHTML = `<p class="grade-msg">${esc(gradeMessage(n20))}</p><span>${fmt(st.pts)} / ${st.deck.length} points · ${pct} %</span>`;
     q(".qcm-stats").innerHTML = `<span class="counter ok">${icon("check")}<b>${st.nOk}</b></span><span class="counter part">½<b>${st.nPart}</b></span><span class="counter ko">${icon("x")}<b>${st.nKo}</b></span>`;
     q(".qcm-modal").hidden = false;

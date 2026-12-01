@@ -19,11 +19,12 @@ window.App = (function () {
     verdana: "Verdana,Geneva,sans-serif",
     mono: '"Courier New",Courier,monospace'
   };
+  const HOUSES = { gryffondor: "#8C1D2C", serdaigle: "#1E4470", poufsouffle: "#B88B28", serpentard: "#1D5C43" };
   const DEF = {
     theme: "auto", accentAuto: true, accent: "#c2366e", fs: 18, font: "system",
     speed: 6, dir: "Y", showcat: true, flashbg: true,
     qcmCount: 30, shufq: true, shufo: true, conf: true, cheer: true, kbd: true,
-    breakOn: true, breakEvery: 60, goal: 30, remoteNotif: true, planNotif: true, sysNotif: true
+    breakOn: true, breakEvery: 60, goal: 30, remoteNotif: true, planNotif: true, sysNotif: true, house: "gryffondor"
   };
   const MODES = { flash: "Flashcards", rappels: "Fiches de cours", qcm: "QCM", assistant: "Prof Susuzouzou", notes: "Notes", stats: "Statistiques", calendar: "Calendrier", history: "Historique des QCM" };
   const PAGES = ["assistant", "notes", "stats", "calendar", "history"];
@@ -59,17 +60,20 @@ window.App = (function () {
   function applyPrefs() {
     const r = document.documentElement;
     r.dataset.theme = prefs.theme;
-    r.dataset.mode = prefs.theme === "auto" ? (mq.matches ? "dark" : "light") : prefs.theme === "magic" ? "dark" : prefs.theme;
+    r.dataset.mode = prefs.theme === "auto" ? (mq.matches ? "dark" : "light") : ["magic", "poudlard"].includes(prefs.theme) ? "dark" : prefs.theme;
+    r.dataset.house = prefs.house || "gryffondor";
     if (cur.profile) { r.dataset.profile = cur.profile.id; delete r.dataset.screen; }
     else { delete r.dataset.profile; r.dataset.screen = "profiles"; }
     r.style.removeProperty("--accent");
     const auto = cur.subject && cur.subject.color;
-    if (!prefs.accentAuto) r.style.setProperty("--accent", prefs.accent);
+    if (prefs.theme === "poudlard") r.style.setProperty("--accent", HOUSES[prefs.house] || HOUSES.gryffondor);   /* couleur de la maison */
+    else if (!prefs.accentAuto) r.style.setProperty("--accent", prefs.accent);
     else if (auto) r.style.setProperty("--accent", auto);
     r.style.setProperty("--fs", prefs.fs + "px");
     r.style.setProperty("--speed", (prefs.speed / 10) + "s");
     r.style.setProperty("--font", FONTS[prefs.font] || FONTS.system);
     if (window.MagicBG) MagicBG.set(prefs.theme === "magic" && !!cur.profile);   /* fond animé « Nuit magique » */
+    if (window.Poudlard) Poudlard.set(prefs.theme === "poudlard" && !!cur.profile);   /* thème Poudlard : Lumos, formules au clic */
     syncWindow();
   }
 
@@ -501,6 +505,7 @@ window.App = (function () {
       <div class="dash">
         <div class="dash-card goal-card">
           <div class="ring" style="--p:${pct}"><span><b>${pct}%</b><small>objectif</small></span></div>
+          <div class="hourglass" aria-hidden="true">${hourglassSVG(pct)}</div>
           <div class="goal-txt">
             <small>Aujourd'hui</small>
             <b>${Track.fmt(T.today)} <span>/ ${Track.fmt(goal)}</span></b>
@@ -526,7 +531,7 @@ window.App = (function () {
             <div class="feed-item" data-href="#/${profile.id}/history" role="link">
               ${avatar(e.p, "xs")}
               <span><span class="fi-top"><b>${esc(e.p.name)}</b> · ${esc(e.title || "")}</span><small>${ago(e.t)} · ${e.n} questions</small></span>
-              <span class="grade-chip ${e.n20 >= 15 ? "ok" : e.n20 >= 10 ? "part" : "ko"}">${nf(e.n20)}<small>/20</small></span>
+              <span class="grade-chip ${e.n20 >= 15 ? "ok" : e.n20 >= 10 ? "part" : "ko"}">${nf(e.n20)}<small>/20</small>${U.buseTag(e.n20)}</span>
             </div>`).join("")}</div>` : `<p class="feed-empty">Les QCM terminés par ${others.length ? others.map(p => esc(p.name)).join(" et ") + " et toi" : "toi"} apparaîtront ici${window.Sync && Sync.enabled() ? "" : " (synchronisation à activer dans les Réglages)"}.</p>`}
         </div>
       </div>
@@ -534,6 +539,22 @@ window.App = (function () {
         <div class="card-head"><h3>${icon("chart")}Temps de révision · 7 jours</h3><a class="chip-btn" href="#/${profile.id}/stats">Détails</a></div>
         ${Stats.profilesChart()}
       </div>`;
+  }
+
+  /* Sablier de la maison (thème Poudlard) : les gemmes tombent au fil des minutes révisées */
+  function hourglassSVG(p) {
+    const f = Math.max(0, Math.min(100, p)) / 100;
+    const ty = 12 + 31 * f, by = 78 - 34 * f;
+    return `<svg viewBox="0 0 56 86" class="hg"><defs>
+      <clipPath id="hg-top"><path d="M10 8 C10 28 26 34 26 43 L30 43 C30 34 46 28 46 8 Z"/></clipPath>
+      <clipPath id="hg-bot"><path d="M10 78 C10 58 26 52 26 43 L30 43 C30 52 46 58 46 78 Z"/></clipPath>
+      <pattern id="hg-gems" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="2" class="hg-gem"/></pattern></defs>
+      <g clip-path="url(#hg-top)"><rect x="0" y="${ty.toFixed(1)}" width="56" height="${(43 - ty).toFixed(1)}" fill="url(#hg-gems)"/></g>
+      <g clip-path="url(#hg-bot)"><rect x="0" y="${by.toFixed(1)}" width="56" height="${(78 - by).toFixed(1)}" fill="url(#hg-gems)"/></g>
+      ${f < 1 ? `<line x1="28" y1="43" x2="28" y2="${by.toFixed(1)}" class="hg-stream"/>` : ""}
+      <path d="M10 8 C10 28 26 34 26 43 C26 52 10 58 10 78 M46 8 C46 28 30 34 30 43 C30 52 46 58 46 78" class="hg-glass"/>
+      <rect x="3" y="2" width="50" height="5" rx="1.5" class="hg-cap"/><rect x="3" y="79" width="50" height="5" rx="1.5" class="hg-cap"/>
+      <line x1="6" y1="7" x2="6" y2="79" class="hg-post"/><line x1="50" y1="7" x2="50" y2="79" class="hg-post"/></svg>`;
   }
 
   function renderProfileHome(profile) {
@@ -707,7 +728,7 @@ window.App = (function () {
     const h = Store.get(`rev:${profile.id}:${S.id}:qcmhist`, []).slice(-6).reverse();
     const nf = x => (Math.round(x * 10) / 10).toString().replace(".", ",");
     return `<div class="subj-actions">
-      <div class="sa-grades">${h.length ? `<span class="sa-lbl">${icon("award")}Derniers QCM</span>${h.map(x => `<span class="grade-chip ${x.n20 >= 15 ? "ok" : x.n20 >= 10 ? "part" : "ko"}" title="${new Date(x.t).toLocaleDateString("fr-FR")}">${nf(x.n20)}</span>`).join("")}
+      <div class="sa-grades">${h.length ? `<span class="sa-lbl">${icon("award")}Derniers QCM</span>${h.map(x => `<span class="grade-chip ${x.n20 >= 15 ? "ok" : x.n20 >= 10 ? "part" : "ko"}" title="${new Date(x.t).toLocaleDateString("fr-FR")}">${nf(x.n20)}${U.buseTag(x.n20)}</span>`).join("")}
         <a class="chip-btn" href="#/${profile.id}/history">Historique</a>` : `<span class="sa-lbl">${icon("award")}Pas encore de QCM terminé</span>`}</div>
       <button class="btn" data-plan-subject="${S.id}">${icon("calendar")}Planifier une séance</button>
     </div>`;

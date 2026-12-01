@@ -9,7 +9,7 @@ window.Rappels = (function () {
 
   function mount(el, ctx) {
     const S = ctx.subject;
-    st = { el, S, chapter: "all" };
+    st = { el, S, ctx, chapter: "all" };
     const chapters = chaptersOf(S).filter(c => S.rappels.some(r => r.chap === c));
     el.innerHTML = `
       <div class="mode">
@@ -24,12 +24,14 @@ window.Rappels = (function () {
               </select>
             </label>
             <button class="btn" data-act="toggle-all">${icon("stack")}<span>Tout déplier</span></button>` : ""}
+            <button class="btn parch-btn" data-act="parchment" title="Lire sur fond parchemin clair">${icon("book")}<span>Parchemin</span></button>
           </div>
         </div>
         <p class="mode-intro">Lis la fiche d'un chapitre, puis entraîne-toi juste après avec ses flashcards et son QCM.</p>
         <section class="rp-pane"></section>
       </div>`;
     el.addEventListener("click", onClick);
+    el.classList.toggle("parchment", !!U.Store.get(`rev:${ctx.profile.id}:parchment`, false));
     const sel = $(".chap-select", el);
     if (sel) sel.addEventListener("change", e => { st.chapter = e.target.value; render(); });
     render();
@@ -89,6 +91,7 @@ window.Rappels = (function () {
     if (e.target.closest("summary")) { setTimeout(syncToggle, 0); return; }
     const t = e.target.closest("[data-act]");
     if (!t) return;
+    if (t.dataset.act === "parchment") { const on = !st.el.classList.contains("parchment"); st.el.classList.toggle("parchment", on); U.Store.set(`rev:${st.ctx.profile.id}:parchment`, on); return; }
     if (t.dataset.act === "go") App.studyChapter(t.dataset.mode, t.dataset.chap);
     else if (t.dataset.act === "quiz") App.askAssistant(`Interroge-moi à l'oral sur le chapitre « ${t.dataset.chap} — ${t.dataset.titre} ». Pose-moi une seule question à la fois, attends ma réponse, corrige-moi, puis passe à la suivante.`, null, { title: "Interrogation · " + t.dataset.chap, back: location.hash });
     else if (t.dataset.act === "toggle-all") {

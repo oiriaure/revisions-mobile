@@ -130,7 +130,7 @@ window.Stats = (function () {
         <h2 class="section-title">Derniers QCM <a class="chip-btn" href="#/${pid}/history">Tout afficher</a></h2>
         ${recent.length ? `<div class="list">${recent.map(x => `
           <div class="list-row recent-row">
-            <span class="grade-chip ${x.n20 >= 15 ? "ok" : x.n20 >= 10 ? "part" : "ko"}">${nf(x.n20)}<small>/20</small></span>
+            <span class="grade-chip ${x.n20 >= 15 ? "ok" : x.n20 >= 10 ? "part" : "ko"}">${nf(x.n20)}<small>/20</small>${U.buseTag(x.n20)}</span>
             <span><b>${esc(x.s.title)}</b><small>${esc(x.chap === "all" || !x.chap ? "Tous les chapitres" : x.chap)} · ${x.n} questions</small></span>
             <span class="muted">${new Date(x.t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · ${new Date(x.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
           </div>`).join("")}</div>` : `<div class="empty slim">${icon("checklist", "empty-ico")}<h3>Aucun QCM terminé</h3><p>Tes notes apparaîtront ici après chaque évaluation.</p></div>`}

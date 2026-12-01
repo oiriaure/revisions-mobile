@@ -1861,3 +1861,262 @@ a.ib-item:hover { background: var(--hover); }
 :root[data-theme="magic"] :is(.page-head h1, .toolbar-title, .prefs-head h2, .profiles-head h1) { font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; letter-spacing: .01em; }
 :root[data-theme="magic"] :is(.page-head h1, .toolbar-title) { color: #f3dc9a; }
 :root[data-theme="magic"] .card-head h3 { font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+
+/* =================================================================
+   Thème « Poudlard » — direction « Poudlard académique »
+   Ardoise, acajou, laiton vieilli, cire bordeaux ; cadres à double filet
+   et coins biseautés ; typographie éditoriale ; couleur de la maison.
+   Aucune illustration derrière les textes. Polices : celles du système
+   (Palatino / Book Antiqua / Baskerville), aucune police téléchargée.
+   ================================================================= */
+.buse, .hourglass, .qcm-seal, .parch-btn, .house-block { display: none; }
+#lumos-glow { display: none; }
+.house-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.house-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.house-card i { width: 34px; height: 40px; background: linear-gradient(180deg, var(--hc) 0 70%, var(--hc2) 70% 80%, var(--hc) 80%); clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+.house-card[aria-pressed="true"] { border-color: var(--hc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hc) 30%, transparent); }
+.mini.poudlard { background: #0e1014; border-color: rgba(197, 160, 89, .35); }
+.mini.poudlard i { background: #16181f; border-right: 1px solid rgba(197, 160, 89, .4); }
+.mini.poudlard b { background: rgba(197, 160, 89, .45); }
+.mini.poudlard em { background: #8c1d2c; outline: 1px solid #c5a059; }
+
+:root[data-theme="poudlard"] .house-block { display: block; }
+:root[data-theme="poudlard"][data-mode="dark"],
+:root[data-theme="poudlard"][data-profile][data-mode="dark"] {
+  --bg: #0e1014;
+  --titlebar: #0e1014;
+  --sidebar: #111319;
+  --surface: #16181f;
+  --surface-2: #1e2029;
+  --back: #1a1c25;
+  --ink: #f2ece1;
+  --muted: #a39b8f;
+  --faint: #6f685e;
+  --line: rgba(197, 160, 89, .2);
+  --line-strong: rgba(197, 160, 89, .38);
+  --hover: rgba(197, 160, 89, .07);
+  --selected: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent) 45%, #f2ece1);
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, #16181f);
+  --ok: #2f8a63;
+  --ko: #b23a48;
+  --part: #c08a3e;
+  --brass: #c5a059;
+  --brass-l: rgba(197, 160, 89, .3);
+  --pensine: #8ba7b8;
+  --f-title: "Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", Palatino, Baskerville, Georgia, serif;
+  --f-read: "EB Garamond", Garamond, "Palatino Linotype", "Book Antiqua", Palatino, Baskerville, Georgia, serif;
+  --bev: 12px;
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, .4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, .45);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, .45);
+}
+:root[data-theme="poudlard"][data-house="gryffondor"] { --gem: #c0283e; }
+:root[data-theme="poudlard"][data-house="serdaigle"] { --gem: #3c78c4; }
+:root[data-theme="poudlard"][data-house="poufsouffle"] { --gem: #e0b03a; }
+:root[data-theme="poudlard"][data-house="serpentard"] { --gem: #2f9a6c; }
+
+/* Fond : ardoise unie, plis de la Carte du Maraudeur (3 %), halo Lumos en haut, grain de papier */
+:root[data-theme="poudlard"] body {
+  background:
+    radial-gradient(900px 340px at 55% -60px, rgba(255, 214, 140, .07), transparent 70%),
+    linear-gradient(90deg, transparent calc(25% - .5px), rgba(197, 160, 89, .035) 25%, transparent calc(25% + .5px)),
+    linear-gradient(90deg, transparent calc(50% - .5px), rgba(197, 160, 89, .035) 50%, transparent calc(50% + .5px)),
+    linear-gradient(90deg, transparent calc(75% - .5px), rgba(197, 160, 89, .035) 75%, transparent calc(75% + .5px)),
+    linear-gradient(0deg, transparent calc(50% - .5px), rgba(197, 160, 89, .03) 50%, transparent calc(50% + .5px)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
+    #0e1014;
+}
+:root[data-theme="poudlard"] .main, :root[data-theme="poudlard"] #scroller { background: transparent; }
+:root[data-theme="poudlard"] #app { position: relative; z-index: 1; }
+:root[data-theme="poudlard"] #lumos-glow:not([hidden]) {
+  display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(260px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 220, 150, .08), transparent 70%);
+}
+
+/* Typographie */
+:root[data-theme="poudlard"] :is(.page-head h1, .toolbar-title, .prefs-head h2, .dialog-head h2, .result-dialog h2) {
+  font-family: var(--f-title); font-weight: 600; letter-spacing: .04em; color: #f2ece1; text-shadow: none;
+}
+:root[data-theme="poudlard"] .page-head h1 .heart { color: var(--accent-text); }
+:root[data-theme="poudlard"] :is(.card-head h3, .section-title, .pref-block h3) { font-family: var(--f-title); letter-spacing: .05em; }
+:root[data-theme="poudlard"] :is(.section-title, .sb-section, .pref-block h3, .rp-body h4, .goal-txt small, .resume-card small, .eyebrow) {
+  color: var(--brass); font-variant: small-caps; text-transform: lowercase; letter-spacing: .12em; font-weight: 600;
+}
+:root[data-theme="poudlard"] .grade-chip, :root[data-theme="poudlard"] .counter, :root[data-theme="poudlard"] .goal-txt b { font-variant-numeric: tabular-nums; }
+
+/* Cartes : ardoise à filet laiton, coins biseautés */
+:root[data-theme="poudlard"] :is(.card-box, .dash-card, .kpi, .cs-item, .tile, .step, .list, .rp, .intro-card, .pref-list, .conv-panel, .note-editor, .chat, .cal-hero, .cal-how, .subj-info .si-item) {
+  border-color: var(--line); border-radius: 4px; box-shadow: var(--shadow-sm); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root[data-theme="poudlard"] :is(.dash-card, .card-box.chart-card, .qcm-card, .face) {
+  border-radius: 0;
+  clip-path: polygon(var(--bev) 0, calc(100% - var(--bev)) 0, 100% var(--bev), 100% calc(100% - var(--bev)), calc(100% - var(--bev)) 100%, var(--bev) 100%, 0 calc(100% - var(--bev)), 0 var(--bev));
+  border: 1px solid var(--brass-l);
+  background:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--brass-l) 50%, transparent calc(50% + 1px)) top left / var(--bev) var(--bev) no-repeat,
+    linear-gradient(225deg, transparent calc(50% - 1px), var(--brass-l) 50%, transparent calc(50% + 1px)) top right / var(--bev) var(--bev) no-repeat,
+    linear-gradient(315deg, transparent calc(50% - 1px), var(--brass-l) 50%, transparent calc(50% + 1px)) bottom right / var(--bev) var(--bev) no-repeat,
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--brass-l) 50%, transparent calc(50% + 1px)) bottom left / var(--bev) var(--bev) no-repeat,
+    var(--surface);
+}
+
+/* Boutons : filet laiton, sceau de cire pour l'action principale */
+:root[data-theme="poudlard"] .btn { border-radius: 4px; border-color: var(--line-strong); }
+:root[data-theme="poudlard"] .btn:not(.primary):not(.ok):not(.ko):not(.subtle):not(.danger) { background: transparent; color: #f2ece1; }
+:root[data-theme="poudlard"] .btn.primary { background: var(--accent); border: 1px solid var(--brass); color: #f2ece1; box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(197, 160, 89, .55); }
+:root[data-theme="poudlard"] .btn.primary:hover { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(197, 160, 89, .8), 0 0 18px rgba(255, 210, 130, .14); }
+:root[data-theme="poudlard"] .btn.ok { background: #1f5e45; border: 1px solid rgba(197, 160, 89, .5); color: #f2ece1; }
+:root[data-theme="poudlard"] .btn.ko { background: #6e1d29; border: 1px solid rgba(197, 160, 89, .5); color: #f2ece1; }
+:root[data-theme="poudlard"] .chip-btn { border-radius: 3px; border: 1px solid var(--line-strong); background: transparent; color: var(--brass); }
+:root[data-theme="poudlard"] kbd { border-color: var(--line-strong); background: #1e2029; color: var(--brass); }
+:root[data-theme="poudlard"] .seg-ctl, :root[data-theme="poudlard"] .filter-chip { border-radius: 4px; }
+:root[data-theme="poudlard"] .progress-fill { background: linear-gradient(90deg, #8a6a33, var(--brass)); box-shadow: 0 0 8px rgba(197, 160, 89, .6); position: relative; }
+:root[data-theme="poudlard"] .progress-fill::after { content: ""; position: absolute; right: -2px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #ffe6a8; box-shadow: 0 0 8px #ffd27a; }
+
+/* ---------- Barre latérale « Carte du Maraudeur » ---------- */
+:root[data-theme="poudlard"] #sidebar { background: #111319; border-right: 1px solid var(--line); }
+:root[data-theme="poudlard"] .sb-profile .avatar { box-shadow: 0 0 0 1.5px var(--brass); }
+:root[data-theme="poudlard"] .sb-search { border-color: var(--line); background: #16181f; border-radius: 4px; }
+:root[data-theme="poudlard"] .sb-search span { font-size: 0; }
+:root[data-theme="poudlard"] .sb-search span::after { content: "Accio un cours…"; font-size: 13px; font-style: italic; }
+:root[data-theme="poudlard"] .sb-item { border-radius: 2px; position: relative; }
+:root[data-theme="poudlard"] .sb-item.active { background: rgba(197, 160, 89, .08); color: #f2ece1; box-shadow: inset 2px 0 0 var(--brass); }
+:root[data-theme="poudlard"] .sb-item.active .ico { color: var(--brass); }
+:root:not(.mobile)[data-theme="poudlard"] .sb-item.active:not(.sb-subject)::after {
+  content: ""; width: 18px; height: 12px; margin-left: auto; flex: 0 0 auto; opacity: 0; animation: pdSteps .2s ease-out forwards;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'><g fill='%23c5a059' opacity='.75'><ellipse cx='4' cy='8' rx='2' ry='3' transform='rotate(-15 4 8)'/><circle cx='5.3' cy='3.6' r='.8'/><ellipse cx='12' cy='5' rx='2' ry='3' transform='rotate(15 12 5)'/><circle cx='11' cy='1' r='.8'/></g></svg>") center / contain no-repeat;
+}
+:root:not(.mobile)[data-theme="poudlard"] .sb-item.active:has(.sb-count:not(:empty), .sb-badge, .sb-time:not(:empty))::after { display: none; }
+@keyframes pdSteps { to { opacity: 1; } }
+:root[data-theme="poudlard"] .sb-sub { border-left-color: rgba(197, 160, 89, .45); }
+:root[data-theme="poudlard"] .sb-count:not(:empty) { min-width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a8323f, #6e1621); color: #f2ece1; box-shadow: 0 0 0 1px rgba(197, 160, 89, .5); display: inline-grid; place-items: center; font-size: 11px; }
+:root[data-theme="poudlard"] .sb-badge { font-size: 0; background: rgba(139, 167, 184, .14); border: 1px solid rgba(139, 167, 184, .4); border-radius: 3px; }
+:root[data-theme="poudlard"] .sb-badge::before { content: "Pensine"; font-size: 10px; color: var(--pensine); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+:root[data-theme="poudlard"] .sb-badge { padding: 2px 5px; text-transform: none; flex: 0 0 auto; }
+:root[data-theme="poudlard"] .sb-exam { border-radius: 2px; background: rgba(166, 131, 62, .2); color: #d9b46a; border: 1px solid rgba(197, 160, 89, .45); font-variant-numeric: tabular-nums; }
+:root[data-theme="poudlard"] .sb-exam.hot { background: #8c1d2c; color: #f2ece1; border-color: rgba(197, 160, 89, .6); }
+:root[data-theme="poudlard"] .sb-icon { filter: saturate(.55) sepia(.25); }
+/* Barre du haut : fil d'Ariane séparé par un losange */
+:root[data-theme="poudlard"] #titlebar { background: rgba(14, 16, 20, .92); border-bottom-color: var(--line); }
+:root[data-theme="poudlard"] .tb-sep .ico { display: none; }
+:root[data-theme="poudlard"] .tb-sep::before { content: "◇"; color: var(--brass); font-size: 11px; }
+
+/* ---------- Accueil « Grande Salle » ---------- */
+:root[data-theme="poudlard"] .goal-card .ring { display: none; }
+:root[data-theme="poudlard"] .goal-card .hourglass { display: block; flex: 0 0 auto; width: 52px; }
+.hg { width: 100%; height: auto; display: block; }
+.hg-gem { fill: var(--gem, #c0283e); }
+.hg-glass { fill: none; stroke: #c5a059; stroke-width: 1.3; opacity: .85; }
+.hg-cap { fill: #8a6a33; stroke: #c5a059; stroke-width: .8; }
+.hg-post { stroke: #c5a059; stroke-width: 1.4; opacity: .7; }
+.hg-stream { stroke: var(--gem, #c0283e); stroke-width: 1.6; stroke-dasharray: 2 3; animation: hgFall 1s linear infinite; }
+@keyframes hgFall { to { stroke-dashoffset: -10; } }
+:root[data-theme="poudlard"] .streak .ico { color: #3fae7d; }
+:root[data-theme="poudlard"] .resume-card[href$="/assistant"] {
+  border-color: rgba(139, 167, 184, .45);
+  background: radial-gradient(260px 120px at 0 0, rgba(139, 167, 184, .14), transparent 70%), var(--surface);
+}
+:root[data-theme="poudlard"] .resume-card[href$="/assistant"] .step-ico { background: rgba(139, 167, 184, .16); color: var(--pensine); }
+:root[data-theme="poudlard"] .pt-item .cc-check span { border-radius: 50%; box-shadow: 0 0 0 1px var(--brass-l), inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--brass-l); }
+:root[data-theme="poudlard"] .grade-chip { border-radius: 3px; gap: 4px; align-items: center; }
+:root[data-theme="poudlard"] .buse { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 50%; font-style: normal; font-family: var(--f-title); font-size: 11px; font-weight: 700; color: #f2ece1; box-shadow: 0 0 0 1px rgba(197, 160, 89, .7); }
+.buse-O { background: #236b4e; } .buse-E { background: #28568c; } .buse-A { background: #a6833e; } .buse-P { background: #9e5a24; } .buse-D, .buse-T { background: #7a202c; }
+
+/* ---------- Fiches « Manuel de la Bibliothèque » ---------- */
+:root[data-theme="poudlard"] .parch-btn { display: inline-flex; }
+:root[data-theme="poudlard"] .rp summary { border-bottom: 0; position: relative; }
+:root[data-theme="poudlard"] .rp[open] summary::after {
+  content: "◆"; position: absolute; left: 18px; right: 18px; bottom: -7px; text-align: center; font-size: 8px; color: var(--brass);
+  background: linear-gradient(90deg, transparent, rgba(197, 160, 89, .45) 20%, rgba(197, 160, 89, .45) calc(50% - 10px), transparent calc(50% - 10px), transparent calc(50% + 10px), rgba(197, 160, 89, .45) calc(50% + 10px), rgba(197, 160, 89, .45) 80%, transparent) center / 100% 1px no-repeat;
+}
+:root[data-theme="poudlard"] .rp .chip-cat { border-radius: 2px; background: transparent; border: 1px solid var(--brass-l); color: var(--brass); font-variant: small-caps; letter-spacing: .08em; }
+:root[data-theme="poudlard"] .rp-title { font-family: var(--f-read); font-size: 18px; font-weight: 600; letter-spacing: .01em; }
+:root[data-theme="poudlard"] .rp-body { border-top: 0; font-family: var(--f-read); font-size: calc(var(--fs) * .98); line-height: 1.65; }
+:root[data-theme="poudlard"] .rp-body > * { max-width: 76ch; }
+:root[data-theme="poudlard"] .rp-resume { padding: 12px 16px; background: color-mix(in srgb, var(--accent) 9%, #1e2029); box-shadow: inset 3px 0 0 var(--accent), inset 5px 0 0 #1e2029, inset 6px 0 0 var(--accent); }
+:root[data-theme="poudlard"] .rp-points { list-style: none; padding-left: 4px; }
+:root[data-theme="poudlard"] .rp-points li { position: relative; padding-left: 20px; }
+:root[data-theme="poudlard"] .rp-points li::before { content: "◆"; position: absolute; left: 0; top: .1em; font-size: .62em; color: var(--brass); }
+:root[data-theme="poudlard"] .rp-defs div {
+  border-radius: 0; border: 1px solid var(--brass-l); background: #1e2029;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%, 0 10px);
+}
+:root[data-theme="poudlard"] .rp-defs dt { font-variant: small-caps; letter-spacing: .06em; color: var(--brass); }
+:root[data-theme="poudlard"] .rp-key { border-radius: 0; background: rgba(197, 160, 89, .08); border: 1px solid var(--brass-l); }
+:root[data-theme="poudlard"] .rp-key b { color: var(--brass); font-variant: small-caps; letter-spacing: .06em; }
+/* Mode Parchemin pour les longues lectures */
+:root[data-theme="poudlard"] .parchment .parch-btn { background: #f4efe4; color: #261f1b; border-color: #c5a059; }
+:root[data-theme="poudlard"] .parchment .rp { background: #f4efe4; border-color: rgba(120, 90, 40, .35); color: #261f1b; }
+:root[data-theme="poudlard"] .parchment .rp summary:hover { background: #efe8da; }
+:root[data-theme="poudlard"] .parchment .rp-title, :root[data-theme="poudlard"] .parchment .rp-body { color: #261f1b; }
+:root[data-theme="poudlard"] .parchment .rp-body strong { color: #4a1820; }
+:root[data-theme="poudlard"] .parchment :is(.rp-resume, .rp-defs div, .rp-key) { background: #ebe3d1; color: #261f1b; }
+:root[data-theme="poudlard"] .parchment .rp-resume { box-shadow: inset 3px 0 0 var(--accent), inset 5px 0 0 #ebe3d1, inset 6px 0 0 var(--accent); }
+:root[data-theme="poudlard"] .parchment :is(.rp-defs dt, .rp-key b, .rp-body h4, .rp .chip-cat) { color: #7a5a22; border-color: rgba(122, 90, 34, .4); }
+:root[data-theme="poudlard"] .parchment .rp-next > span { color: #6b5d4c; }
+
+/* ---------- Flashcards « Chocogrenouille » ---------- */
+:root[data-theme="poudlard"] .front::before, :root[data-theme="poudlard"] .qcm-card::before {
+  content: ""; position: absolute; inset: 6px; top: 6px; height: auto; background: none; pointer-events: none;
+  border: 1px solid rgba(197, 160, 89, .2);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+:root[data-theme="poudlard"] .face { --bev: 16px; box-shadow: none; }
+:root[data-theme="poudlard"] .back { background-color: #1a1c25; }
+:root[data-theme="poudlard"] .fc-q { font-family: var(--f-read); font-size: calc(var(--fs) * 1.45); font-weight: 600; line-height: 1.35; text-align: center; }
+:root[data-theme="poudlard"] .fc-a { font-family: var(--f-read); font-size: calc(var(--fs) * 1.08); line-height: 1.6; }
+:root[data-theme="poudlard"] .face .chip-cat { align-self: center; border-radius: 2px; background: transparent; border: 1px solid var(--brass-l); color: var(--brass); font-variant: small-caps; letter-spacing: .08em; }
+:root[data-theme="poudlard"] .front::after { content: "Recto · Question"; position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 11px; letter-spacing: .14em; font-variant: small-caps; color: var(--muted); }
+:root[data-theme="poudlard"] .fc-lbl { color: var(--brass); font-variant: small-caps; letter-spacing: .12em; }
+/* Revelio : reflet doré qui traverse la carte au retournement */
+:root[data-theme="poudlard"] .back::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 220, 150, .28) 50%, transparent 65%) -100% 0 / 200% 100% no-repeat;
+}
+:root[data-theme="poudlard"] .fc-card.flipped .back::after { animation: revelio .9s ease-out .25s both; }
+@keyframes revelio { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+
+/* ---------- QCM « Épreuve des B.U.S.E. » ---------- */
+:root[data-theme="poudlard"] .qcm-card { --bev: 14px; }
+:root[data-theme="poudlard"] .qcm-card.fok { background-color: color-mix(in srgb, #236b4e 10%, #16181f); }
+:root[data-theme="poudlard"] .qcm-card.fko { background-color: color-mix(in srgb, #7a202c 10%, #16181f); }
+:root[data-theme="poudlard"] .qcm-q { font-family: var(--f-read); font-weight: 600; }
+:root[data-theme="poudlard"] .opt { min-height: 52px; border-radius: 3px; border-color: rgba(197, 160, 89, .22); background: #1a1c24; align-items: center; }
+:root[data-theme="poudlard"] .opt:hover { border-color: rgba(197, 160, 89, .55); background: #1e2029; }
+:root[data-theme="poudlard"] .opt .box { border-radius: 0; border-color: rgba(197, 160, 89, .6); background: transparent; color: var(--brass); clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); box-shadow: inset 0 0 0 1px rgba(197, 160, 89, .6); }
+:root[data-theme="poudlard"] .opt.sel { background: color-mix(in srgb, var(--accent) 20%, #1a1c24); border-color: var(--brass); }
+:root[data-theme="poudlard"] .opt.sel .box { background: transparent; border-color: var(--brass); }
+:root[data-theme="poudlard"] :is(.opt.sel, .opt.good, .opt.bad) .box::after { color: #f2d48a; font-family: var(--f-title); font-size: 14px; }
+:root[data-theme="poudlard"] .opt.good { background: color-mix(in srgb, #236b4e 34%, #1a1c24); border-color: rgba(197, 160, 89, .7); }
+:root[data-theme="poudlard"] .opt.good .box { background: #236b4e; border-color: #c5a059; }
+:root[data-theme="poudlard"] .opt.bad { background: color-mix(in srgb, #7a202c 22%, #1a1c24); border-color: rgba(178, 58, 72, .6); }
+:root[data-theme="poudlard"] .opt.bad .box { background: #7a202c; border-color: rgba(178, 58, 72, .8); }
+:root[data-theme="poudlard"] .qcm-actions .btn.primary { border-radius: 999px; padding-left: 34px; padding-right: 34px; background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent) 60%); box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px #c5a059, 0 4px 14px rgba(0, 0, 0, .4); }
+:root[data-theme="poudlard"] .qcm-buse { padding: 0 2px; background: transparent; border: 0; }
+:root[data-theme="poudlard"] .result-dialog .result-ico { display: none; }
+:root[data-theme="poudlard"] .result-dialog .qcm-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 8px; }
+.seal { width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%; color: #f8eedb; font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-size: 34px; font-weight: 700;
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .18), inset 0 0 0 6px rgba(232, 199, 122, .85), 0 6px 18px rgba(0, 0, 0, .5); animation: sealIn .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.seal-O { background: radial-gradient(circle at 38% 32%, #3c9a72, #1d5a40); } .seal-E { background: radial-gradient(circle at 38% 32%, #4a7fbd, #1f4472); }
+.seal-A { background: radial-gradient(circle at 38% 32%, #c9a35a, #86662a); } .seal-P { background: radial-gradient(circle at 38% 32%, #c07a3a, #7e4519); }
+.seal-D, .seal-T { background: radial-gradient(circle at 38% 32%, #a83a48, #5e1520); }
+.qcm-seal small { font-size: 12px; letter-spacing: .1em; font-variant: small-caps; color: #c5a059; }
+@keyframes sealIn { from { transform: scale(.4) rotate(-20deg); opacity: 0; } }
+:root[data-theme="poudlard"] .result-dialog { border: 1px solid var(--brass-l); border-radius: 4px; }
+
+/* ---------- Formules magiques au clic ---------- */
+.spell {
+  position: fixed; z-index: 60; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-style: italic; font-weight: 600; font-size: 22px;
+  color: #ffe3a1; text-shadow: 0 0 12px rgba(255, 200, 90, .9), 0 0 2px rgba(255, 240, 200, .9);
+  animation: spellUp 2.2s ease-out forwards;
+}
+@keyframes spellUp { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.85); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1.04); } }
+.spell-spark {
+  position: fixed; z-index: 59; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; pointer-events: none;
+  background: #ffe7a8; box-shadow: 0 0 6px 2px rgba(255, 200, 90, .8); animation: sparkOut 1s ease-out forwards;
+}
+@keyframes sparkOut { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+@media (prefers-reduced-motion: reduce) { .spell, .spell-spark, .seal, :root[data-theme="poudlard"] .fc-card.flipped .back::after, .hg-stream { animation: none; } }
+@media (max-width: 560px) { .house-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

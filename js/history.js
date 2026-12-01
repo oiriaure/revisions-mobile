@@ -94,7 +94,7 @@ window.QcmHistory = (function () {
             <span class="hr-txt"><b>${esc(e.title || (S ? S.title : "QCM"))}</b><small>${p ? esc(p.name) + " · " : ""}${e.chap && e.chap !== "all" ? esc(e.chap) + " · " : "Tous les chapitres · "}${e.n} questions${e.dur ? " en " + Track.fmt(e.dur) : ""} · ${new Date(e.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</small></span>
             ${mine ? `<a class="chip-btn" href="#/${e.pid}/${e.sid}/qcm"${e.chap && e.chap !== "all" ? ` data-chap="${esc(e.chap)}"` : ""} title="Refaire ce QCM">${icon("reset")}Refaire</a>` : ""}
             <span class="hr-pct">${e.pct != null ? e.pct + " %" : ""}</span>
-            <span class="grade-chip ${cls(e.n20)}">${nf(e.n20)}<small>/20</small></span>
+            <span class="grade-chip ${cls(e.n20)}">${nf(e.n20)}<small>/20</small>${U.buseTag(e.n20)}</span>
           </div>`;
         }).join("")}</div>
         ${list.length > st.limit ? `<div class="hist-more"><button class="btn" data-h="more">Afficher ${Math.min(40, list.length - st.limit)} de plus</button><small>${st.limit} sur ${list.length}</small></div>` : ""}`

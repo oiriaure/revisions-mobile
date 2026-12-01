@@ -53,6 +53,11 @@
   /* Version texte (pour l'assistant ou les recherches) */
   const plain = s => String(s == null ? "" : s).replace(/\*\*/g, "");
 
+  /* Barème des B.U.S.E. (thème Poudlard) : lettre et mention à côté d'une note sur 20 */
+  const BUSE = [[18, "O", "Optimal"], [15, "E", "Effort exceptionnel"], [12, "A", "Acceptable"], [9, "P", "Piètre"], [5, "D", "Désolant"], [-Infinity, "T", "Troll"]];
+  const buse = n20 => { const b = BUSE.find(x => n20 >= x[0]); return { g: b[1], label: b[2] }; };
+  const buseTag = n20 => { const b = buse(n20); return `<i class="buse buse-${b.g}" title="B.U.S.E. : ${b.label}">${b.g}</i>`; };
+
   /* Sauvegarde : base de données locale (fichier sur l'ordinateur, via l'application),
      sinon stockage du navigateur. Le cache des cours reste dans le navigateur (volumineux). */
   const DB = window.appDB || null;
@@ -243,5 +248,5 @@
     return html;
   }
 
-  window.U = { $, $$, esc, rich, plain, tex, md, marks, noEmoji, Store, shuffle, chaptersOf, replay, screenFlash, confetti, icon };
+  window.U = { $, $$, esc, rich, plain, tex, md, marks, noEmoji, buse, buseTag, Store, shuffle, chaptersOf, replay, screenFlash, confetti, icon };
 })();

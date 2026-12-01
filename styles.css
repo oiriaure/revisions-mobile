@@ -1076,7 +1076,7 @@ input.switch:checked::before { transform: translateX(16px); }
 .pref-hint { margin: 8px 2px 0; font-size: 12.5px; color: var(--faint); }
 
 /* Cartes de thème avec aperçu */
-.theme-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.theme-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .theme-card { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 8px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
 .theme-card:hover { border-color: var(--line-strong); }
 .theme-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -1816,3 +1816,44 @@ a.ib-item:hover { background: var(--hover); }
 /* Point important du cours (anciennement l'émoji étoile) : vraie icône */
 .key-star { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; margin: 0 .1em; vertical-align: -.18em; color: var(--accent-text); }
 .key-star .ico { width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 1.2; }
+
+/* =================================================================
+   Thème « Nuit magique » : fond animé (js/magic-bg.js) derrière l'app,
+   surfaces en verre sombre, liserés dorés
+   ================================================================= */
+#magic-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
+:root[data-theme="magic"] #app { position: relative; z-index: 1; }
+:root[data-theme="magic"][data-mode="dark"],
+:root[data-theme="magic"][data-profile][data-mode="dark"] {
+  --bg: #0a0c22;
+  --titlebar: #0a0c22;
+  --sidebar: rgba(8, 9, 28, .58);
+  --surface: rgba(19, 19, 48, .78);
+  --surface-2: rgba(32, 30, 70, .72);
+  --back: rgba(26, 24, 60, .8);
+  --ink: #f3effc;
+  --muted: #b9b2dc;
+  --faint: #7c76a3;
+  --line: rgba(196, 180, 255, .16);
+  --line-strong: rgba(214, 196, 255, .3);
+  --hover: rgba(255, 236, 190, .07);
+  --gold: #e8c26a;
+}
+:root[data-theme="magic"] body { background: #0a0c22; }
+:root[data-theme="magic"] .main, :root[data-theme="magic"] #scroller { background: transparent; }
+:root[data-theme="magic"] #titlebar { background: rgba(8, 9, 28, .45); border-bottom-color: rgba(232, 194, 106, .18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:root[data-theme="magic"] #sidebar { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-right-color: rgba(232, 194, 106, .18); }
+:root[data-theme="magic"] :is(.card-box, .dash-card, .tile, .step, .kpi, .list, .rp, .qcm-card, .intro-card, .cs-item, .cal-hero, .cal-how, .subj-info .si-item, .face, .note-editor, .chat, .conv-panel, .pref-list) {
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 236, 190, .06);
+}
+:root[data-theme="magic"] :is(.page-head h1, .toolbar-title) { text-shadow: 0 2px 18px rgba(232, 194, 106, .35); }
+:root[data-theme="magic"] .face { background: rgba(20, 20, 52, .86); }
+:root[data-theme="magic"] .dialog, :root[data-theme="magic"] .prefs-win { background: #121332; }
+:root[data-theme="magic"] .modal { background: rgba(3, 4, 16, .55); }
+.mini.magic { background: radial-gradient(circle at 78% 22%, #f6e7b8 0 5px, rgba(246, 231, 184, .25) 6px, transparent 14px), linear-gradient(180deg, #070a22, #241a52 70%, #0d2a3e); }
+.mini.magic i { background: rgba(8, 9, 28, .7); }
+.mini.magic b { background: rgba(196, 180, 255, .3); }
+.mini.magic s { position: absolute; left: 40%; right: 8%; bottom: 0; height: 16px; background: #05061a; clip-path: polygon(0 100%, 0 40%, 10% 40%, 14% 0, 18% 40%, 40% 40%, 46% 10%, 52% 40%, 74% 40%, 80% 20%, 86% 40%, 100% 40%, 100% 100%); }
+.mini.magic s::before { content: ""; position: absolute; left: 30%; top: 55%; width: 3px; height: 4px; background: #ffc45c; box-shadow: 10px 0 #ffc45c, 22px 1px #ffc45c; }
+@media (max-width: 560px) { .theme-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

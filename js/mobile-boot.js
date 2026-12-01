@@ -174,7 +174,7 @@
     /* ---- Couleur de la barre d'état (heure, batterie) assortie à l'écran ---- */
     const meta = document.querySelector('meta[name="theme-color"]');
     const tint = () => { if (meta) requestAnimationFrame(() => { meta.content = (getComputedStyle(html).getPropertyValue("--bg") || "").trim() || "#f2f2f7"; }); };
-    new MutationObserver(tint).observe(html, { attributes: true, attributeFilter: ["data-mode", "data-profile", "data-screen", "style"] });
+    new MutationObserver(tint).observe(html, { attributes: true, attributeFilter: ["data-mode", "data-theme", "data-profile", "data-screen", "style"] });
     tint();
 
     /* ---- Clavier ouvert : hauteur exposée en --kb pour garder les boutons des feuilles visibles ---- */

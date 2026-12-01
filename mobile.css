@@ -607,3 +607,13 @@ html.mobile .gen-prio { grid-template-columns: minmax(0, 1fr); gap: 6px; padding
 html.mobile .gen-opts .pref-row { flex-wrap: nowrap; }
 html.mobile .gen-keep { font-size: 13px; text-align: center; }
 html.mobile .gen-dialog .dialog-foot { flex-wrap: nowrap; }
+
+/* Thème « Nuit magique » sur iPhone : le fond animé se voit derrière les écrans */
+html.mobile.mobile.mobile[data-theme="magic"][data-mode="dark"] {
+  --bg: #0a0c22; --surface: rgba(19, 19, 48, .8); --surface-2: rgba(32, 30, 70, .74); --sep: rgba(196, 180, 255, .18); --line: rgba(196, 180, 255, .16);
+}
+html.mobile[data-theme="magic"] .main, html.mobile[data-theme="magic"] #scroller, html.mobile[data-theme="magic"] #view { background: transparent; }
+html.mobile[data-theme="magic"] #titlebar { background: transparent; }
+html.mobile[data-theme="magic"].scrolled #titlebar { background: rgba(8, 9, 28, .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html.mobile[data-theme="magic"] #sidebar, html.mobile[data-theme="magic"] .mb-sheet-head { background: rgba(8, 9, 28, .88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+html.mobile[data-theme="magic"] .dialog { background: #121332; }

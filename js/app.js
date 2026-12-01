@@ -59,7 +59,7 @@ window.App = (function () {
   function applyPrefs() {
     const r = document.documentElement;
     r.dataset.theme = prefs.theme;
-    r.dataset.mode = prefs.theme === "auto" ? (mq.matches ? "dark" : "light") : prefs.theme;
+    r.dataset.mode = prefs.theme === "auto" ? (mq.matches ? "dark" : "light") : prefs.theme === "magic" ? "dark" : prefs.theme;
     if (cur.profile) { r.dataset.profile = cur.profile.id; delete r.dataset.screen; }
     else { delete r.dataset.profile; r.dataset.screen = "profiles"; }
     r.style.removeProperty("--accent");
@@ -69,6 +69,7 @@ window.App = (function () {
     r.style.setProperty("--fs", prefs.fs + "px");
     r.style.setProperty("--speed", (prefs.speed / 10) + "s");
     r.style.setProperty("--font", FONTS[prefs.font] || FONTS.system);
+    if (window.MagicBG) MagicBG.set(prefs.theme === "magic" && !!cur.profile);   /* fond animé « Nuit magique » */
     syncWindow();
   }
 

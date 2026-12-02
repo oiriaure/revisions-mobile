@@ -2133,3 +2133,48 @@ a.ib-item:hover { background: var(--hover); }
 }
 @keyframes oathWrite { to { clip-path: inset(0 0 0 0); } }
 @keyframes oathFade { to { opacity: 0; } }
+
+/* =================================================================
+   Présentation des nouveaux thèmes (Angèle) : grande fenêtre, à lire jusqu'au bout
+   ================================================================= */
+.ti-modal { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 700px at 50% 30%, rgba(40, 24, 60, .82), rgba(6, 6, 14, .94)); animation: tiFade .35s ease-out; }
+.ti-modal.ti-out { animation: tiFade .35s ease-in reverse forwards; }
+@keyframes tiFade { from { opacity: 0; } }
+.ti-card { width: min(760px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #14121c; color: #f3eee4; border: 1px solid rgba(214, 178, 112, .35); box-shadow: 0 30px 90px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 236, 190, .08); }
+.ti-slide { flex: 1; overflow: auto; padding: 0 0 8px; text-align: center; }
+.ti-in { animation: tiIn .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tiIn { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+.ti-slide h2 { margin: 22px 24px 6px; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: clamp(24px, 4vw, 34px); font-weight: 600; letter-spacing: .02em; color: #f2dca0; }
+.ti-sub { margin: 0 24px; color: #b8ad98; font-size: 15px; font-style: italic; }
+.ti-pic img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; mask-image: linear-gradient(#000 70%, transparent); -webkit-mask-image: linear-gradient(#000 70%, transparent); }
+.ti-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.ti-hero img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; mask-image: linear-gradient(#000 60%, transparent); -webkit-mask-image: linear-gradient(#000 60%, transparent); }
+.ti-hero + h2 { margin-top: 6px; font-size: clamp(28px, 5vw, 40px); }
+.ti-list { display: flex; flex-direction: column; gap: 10px; width: min(520px, calc(100% - 48px)); margin: 16px auto 4px; padding: 0; list-style: none; text-align: left; }
+.ti-list li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(214, 178, 112, .08); border: 1px solid rgba(214, 178, 112, .18); font-size: 15px; line-height: 1.35; }
+.ti-list .ico { flex: 0 0 auto; width: 20px; height: 20px; color: #e8c77a; }
+.ti-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(560px, calc(100% - 48px)); margin: 20px auto 6px; }
+.ti-pick { padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid rgba(214, 178, 112, .35); background: #1d1a26; color: #f3eee4; font: inherit; font-weight: 600; cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.ti-pick img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.ti-pick span { display: block; padding: 10px; font-family: Georgia, "Palatino Linotype", serif; font-size: 16px; }
+.ti-pick:not(:disabled):hover { transform: translateY(-2px); border-color: #e8c77a; box-shadow: 0 8px 24px rgba(232, 199, 122, .18); }
+.ti-pick:disabled, .ti-keep:disabled { opacity: .45; cursor: default; }
+.ti-keep { margin-top: 4px; color: #b8ad98; }
+.ti-sign { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 6px; font-family: Georgia, "Palatino Linotype", serif; font-style: italic; font-size: 17px; color: #f2c6d4; }
+.ti-sign .ico { width: 18px; height: 18px; color: #e0558e; fill: #e0558e; }
+.ti-foot { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid rgba(214, 178, 112, .18); background: rgba(0, 0, 0, .2); }
+.ti-dots { display: flex; gap: 6px; margin-right: auto; }
+.ti-dots i { width: 22px; height: 4px; border-radius: 2px; background: rgba(214, 178, 112, .22); transition: background .3s; }
+.ti-dots i.on { background: #e8c77a; }
+.ti-foot .btn { min-width: 110px; justify-content: center; }
+.ti-foot .ti-prev { background: transparent; color: #d8cdb8; border-color: rgba(214, 178, 112, .3); }
+.ti-next { position: relative; overflow: hidden; background: #8c1d2c; border-color: #c5a059; color: #f8eedb; }
+.ti-next:disabled { opacity: 1; cursor: default; color: rgba(248, 238, 219, .6); pointer-events: none; }
+.ti-next.wait::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; background: #e8c77a; animation: tiWait 3s linear forwards; }
+@keyframes tiWait { from { width: 0; } to { width: 100%; } }
+html.mobile .ti-modal { padding: calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom)); }
+html.mobile .ti-card { max-height: 100%; border-radius: 18px; }
+html.mobile .ti-choice { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .ti-modal, .ti-in, .ti-next.wait::after { animation: none; } }
+html.mobile .ti-foot .btn.ti-prev { background: transparent; color: #d8cdb8; border: 1px solid rgba(214, 178, 112, .3); }
+html.mobile .ti-foot .btn.ti-next { background: #8c1d2c; color: #f8eedb; }

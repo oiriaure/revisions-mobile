@@ -74,6 +74,7 @@ window.App = (function () {
     r.style.setProperty("--font", FONTS[prefs.font] || FONTS.system);
     if (window.MagicBG) MagicBG.set(prefs.theme === "magic" && !!cur.profile);   /* fond animé « Nuit magique » */
     if (window.Poudlard) Poudlard.set(prefs.theme === "poudlard" && !!cur.profile);   /* thème Poudlard : Lumos, formules au clic */
+    if (window.PoudlardMap) PoudlardMap.set(prefs.theme === "poudlard" && !!cur.profile);   /* fond « Carte du Maraudeur » */
     syncWindow();
   }
 

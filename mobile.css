@@ -620,11 +620,11 @@ html.mobile[data-theme="magic"] .dialog { background: #121332; }
 
 /* Thème « Poudlard » sur iPhone : ardoise unie (couleur simple pour la barre d'état) */
 html.mobile.mobile.mobile[data-theme="poudlard"][data-mode="dark"] {
-  --bg: #0e1014; --surface: #16181f; --surface-2: #1e2029; --sep: rgba(197, 160, 89, .2); --line: rgba(197, 160, 89, .2);
+  --bg: #13100c; --surface: #1b1813; --surface-2: #241f19; --sep: rgba(197, 160, 89, .2); --line: rgba(197, 160, 89, .2);
 }
 html.mobile[data-theme="poudlard"] .main, html.mobile[data-theme="poudlard"] #scroller, html.mobile[data-theme="poudlard"] #view { background: transparent; }
 html.mobile[data-theme="poudlard"] #titlebar { background: transparent; }
-html.mobile[data-theme="poudlard"].scrolled #titlebar { background: rgba(14, 16, 20, .94); }
-html.mobile[data-theme="poudlard"] #sidebar, html.mobile[data-theme="poudlard"] .mb-sheet-head { background: #0e1014; }
+html.mobile[data-theme="poudlard"].scrolled #titlebar { background: rgba(19, 16, 12, .94); }
+html.mobile[data-theme="poudlard"] #sidebar, html.mobile[data-theme="poudlard"] .mb-sheet-head { background: #13100c; }
 html.mobile[data-theme="poudlard"] .mb-tabs button.on { color: var(--brass, #c5a059); }
 html.mobile[data-theme="poudlard"] .tile-grid, html.mobile[data-theme="poudlard"] .steps { border: 1px solid rgba(197, 160, 89, .2); border-radius: 4px; }

@@ -830,66 +830,71 @@ window.App = (function () {
       `<div class="dialog-foot"><span class="spacer"></span><button class="btn primary" data-app="update">${icon("download")}Mettre à jour</button></div>`);
   }
 
-  /* ---------- Présentation des deux thèmes (Angèle, une fois, à lire jusqu'au bout) ---------- */
+  /* ---------- Présentation des deux thèmes (Angèle, à lire jusqu'au bout) ----------
+     Mémorisée sur chaque appareil (pas synchronisée) : un test sur un autre ordinateur ne la marque
+     pas comme vue chez Angèle, et elle la voit sur son Mac comme sur son iPhone. */
+  const INTRO_KEY = "rev-local:angele:themes-intro-2";
+  const introSeen = () => { try { return !!localStorage.getItem(INTRO_KEY); } catch (e) { return false; } };
   function themesIntro(profile, tries = 0) {
-    if (document.getElementById("themes-intro") || Store.get(`rev:${profile.id}:themes-intro`, 0)) return;
+    if (document.getElementById("themes-intro") || introSeen()) return;
     if (!$("#tuto").hidden || !$("#upd").hidden || update) {            // d'abord le tutoriel ou la mise à jour
       if (tries < 40) setTimeout(() => themesIntro(profile, tries + 1), 1500);
       return;
     }
     const img = f => `assets/${f}`;
+    const list = items => `<ul class="ti-list">${items.map((t, k) => `<li style="--d:${0.35 + k * 0.12}s">${t}</li>`).join("")}</ul>`;
     const SLIDES = [
-      `<div class="ti-hero"><img src="${img("intro-domaine.jpg")}" alt=""><img src="${img("intro-poudlard.jpg")}" alt=""></div>
-       <h2>Deux nouveaux thèmes</h2><p class="ti-sub">rien que pour toi</p>`,
-      `<div class="ti-pic"><img src="${img("intro-domaine.jpg")}" alt=""></div>
-       <h2>Domaine de Poudlard</h2>
-       <ul class="ti-list"><li>${icon("star")}Le château s'anime : Poudlard Express, chouette, phénix, Vif d'or</li>
-       <li>${icon("sparkle")}Clique dans le ciel : un sortilège apparaît</li></ul>`,
-      `<div class="ti-pic"><img src="${img("intro-poudlard.jpg")}" alt=""></div>
-       <h2>Poudlard</h2>
-       <ul class="ti-list"><li>${icon("users")}La Carte du Maraudeur, avec ton nom qui s'y promène</li>
-       <li>${icon("award")}Ta maison, ton sablier, tes notes en B.U.S.E.</li>
-       <li>${icon("book")}Tes fiches en mode Parchemin</li></ul>`,
-      `<h2>À toi de choisir</h2><p class="ti-sub">Réglages › Apparence › Thème</p>
+      `<div class="ti-hero"><div class="ti-ken"><img src="${img("intro-domaine.jpg")}" alt=""></div><div class="ti-ken alt"><img src="${img("intro-poudlard.jpg")}" alt=""></div></div>
+       <p class="ti-eyebrow">Nouveauté</p><h2>Deux nouveaux thèmes</h2><p class="ti-sub">Pour réviser dans l'univers de Poudlard.</p>`,
+      `<div class="ti-pic ti-ken"><img src="${img("intro-domaine.jpg")}" alt=""></div>
+       <p class="ti-eyebrow">Thème 1 sur 2</p><h2>Domaine de Poudlard</h2><p class="ti-sub">Un décor vivant derrière tes révisions.</p>
+       ${list(["Château, lac et ciel étoilé animés", "Poudlard Express, chouette, phénix et Vif d'or", "Un sortilège apparaît quand tu cliques dans le ciel"])}`,
+      `<div class="ti-pic ti-ken alt"><img src="${img("intro-poudlard.jpg")}" alt=""></div>
+       <p class="ti-eyebrow">Thème 2 sur 2</p><h2>Poudlard</h2><p class="ti-sub">Sobre et élégant, pensé pour la concentration.</p>
+       ${list(["La Carte du Maraudeur, avec ton nom qui s'y promène", "Ta maison, ton sablier et tes notes en B.U.S.E.", "Des fiches de cours en mode Parchemin"])}`,
+      `<p class="ti-eyebrow ti-top">À toi de choisir</p><h2>Quel thème veux-tu essayer ?</h2><p class="ti-sub">Tu pourras en changer à tout moment dans Réglages › Apparence.</p>
        <div class="ti-choice">
-         <button class="ti-pick" data-ti-theme="magic"><img src="${img("intro-domaine.jpg")}" alt=""><span>Domaine de Poudlard</span></button>
-         <button class="ti-pick" data-ti-theme="poudlard"><img src="${img("intro-poudlard.jpg")}" alt=""><span>Poudlard</span></button>
+         <button class="ti-pick" data-ti-theme="magic" style="--d:.3s"><span class="ti-pick-img"><img src="${img("intro-domaine.jpg")}" alt=""></span><span class="ti-pick-name">Domaine de Poudlard</span><span class="ti-pick-sub">Château animé</span></button>
+         <button class="ti-pick" data-ti-theme="poudlard" style="--d:.42s"><span class="ti-pick-img"><img src="${img("intro-poudlard.jpg")}" alt=""></span><span class="ti-pick-name">Poudlard</span><span class="ti-pick-sub">Carte du Maraudeur</span></button>
        </div>
-       <button class="btn subtle ti-keep" data-ti-theme="">Garder mon thème</button>
-       <p class="ti-sign">${icon("heart", "heart")}De la part de ton amoureux</p>`
+       <button class="btn subtle ti-keep" data-ti-theme="">Garder mon thème actuel</button>
+       <p class="ti-sign"><span>De la part de ton amoureux</span></p>`
     ];
     const m = document.createElement("div");
     m.id = "themes-intro";
     m.className = "ti-modal";
     m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Nouveaux thèmes");
-    m.innerHTML = `<div class="ti-card"><div class="ti-slide"></div>
-      <div class="ti-foot"><span class="ti-dots">${SLIDES.map(() => "<i></i>").join("")}</span>
-      <button class="btn ti-prev">Précédent</button><button class="btn primary ti-next">Suivant</button></div></div>`;
+    m.innerHTML = `<div class="ti-glow"></div><div class="ti-card"><div class="ti-slide"></div>
+      <div class="ti-foot"><span class="ti-count"></span><span class="ti-dots">${SLIDES.map(() => "<i><b></b></i>").join("")}</span>
+      <button class="btn ti-prev">Précédent</button><button class="btn primary ti-next"><span>Suivant</span></button></div></div>`;
     document.body.appendChild(m);
-    let i = 0, timer = 0;
+    let i = 0, timer = 0, dir = 1;
     const show = () => {
       const box = m.querySelector(".ti-slide");
-      box.innerHTML = SLIDES[i]; U.replay(box, "ti-in");
-      m.querySelectorAll(".ti-dots i").forEach((d, k) => d.classList.toggle("on", k <= i));
+      box.innerHTML = SLIDES[i];
+      box.classList.remove("ti-in", "ti-back"); void box.offsetWidth; box.classList.add(dir > 0 ? "ti-in" : "ti-back");
+      m.querySelectorAll(".ti-dots i").forEach((d, k) => { d.classList.toggle("done", k < i); d.classList.toggle("on", k === i); });
+      m.querySelector(".ti-count").textContent = `${i + 1} / ${SLIDES.length}`;
       const last = i === SLIDES.length - 1, next = m.querySelector(".ti-next");
       m.querySelector(".ti-prev").hidden = i === 0;
       next.hidden = last;
-      /* chaque écran reste affiché au moins 3 secondes avant de pouvoir continuer */
-      next.disabled = true; next.classList.remove("ready"); void next.offsetWidth; next.classList.add("wait");
+      /* chaque écran reste au moins 3 secondes avant de pouvoir continuer (la barre du point actif se remplit) */
+      next.disabled = true;
       clearTimeout(timer);
-      timer = setTimeout(() => { next.disabled = false; next.classList.remove("wait"); next.classList.add("ready"); }, 3000);
+      timer = setTimeout(() => { next.disabled = false; }, 3000);
       m.querySelectorAll(".ti-pick, .ti-keep").forEach(b => { b.disabled = true; });
       if (last) setTimeout(() => m.querySelectorAll(".ti-pick, .ti-keep").forEach(b => { b.disabled = false; }), 2500);
     };
     m.addEventListener("click", e => {
-      if (e.target.closest(".ti-next") && !e.target.closest(".ti-next").disabled && i < SLIDES.length - 1) { i++; show(); return; }
-      if (e.target.closest(".ti-prev") && i > 0) { i--; show(); return; }
+      const nx = e.target.closest(".ti-next");
+      if (nx && !nx.disabled && i < SLIDES.length - 1) { i++; dir = 1; show(); return; }
+      if (e.target.closest(".ti-prev") && i > 0) { i--; dir = -1; show(); return; }
       const pick = e.target.closest("[data-ti-theme]");
       if (pick && !pick.disabled) {
-        Store.set(`rev:${profile.id}:themes-intro`, Date.now());
+        try { localStorage.setItem(INTRO_KEY, String(Date.now())); } catch (err) { /* stockage indisponible */ }
         if (pick.dataset.tiTheme) { prefs.theme = pick.dataset.tiTheme; savePrefs(); applyPrefs(); refreshView(); }
         m.classList.add("ti-out");
-        setTimeout(() => m.remove(), 350);
+        setTimeout(() => m.remove(), 450);
       }
     });
     /* impossible de fermer avec Échap ou un raccourci tant que ce n'est pas fini */
@@ -936,7 +941,7 @@ window.App = (function () {
     const seen = Store.get(`rev:${profile.id}:tuto`, 0);
     if ((seen === true ? 1 : +seen || 0) < TUTO_VERSION && $("#tuto").hidden) setTimeout(openTuto, 350);
     if (FORCE_UPDATE.includes(profile.id)) setTimeout(forceUpdate, 400);
-    if (profile.id === "angele" && !Store.get(`rev:${profile.id}:themes-intro`, 0)) setTimeout(() => themesIntro(profile), 700);
+    if (profile.id === "angele" && !introSeen()) setTimeout(() => themesIntro(profile), 700);
 
     if (page === "stats") { setTitlebar([{ label: "Statistiques" }]); Stats.render(view(), profile); document.title = `Statistiques · ${profile.name}`; }
     else if (page) { renderMode(profile, null, page); document.title = `${MODES[page]} · ${profile.name}`; }

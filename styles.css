@@ -2178,3 +2178,14 @@ html.mobile .ti-choice { grid-template-columns: 1fr; }
 @media (prefers-reduced-motion: reduce) { .ti-modal, .ti-in, .ti-next.wait::after { animation: none; } }
 html.mobile .ti-foot .btn.ti-prev { background: transparent; color: #d8cdb8; border: 1px solid rgba(214, 178, 112, .3); }
 html.mobile .ti-foot .btn.ti-next { background: #8c1d2c; color: #f8eedb; }
+
+/* Aperçus des thèmes « Domaine de Poudlard » et « Poudlard » dans Réglages › Apparence : vraies vignettes du décor */
+.mini.magic, .mini.poudlard { background-size: cover; background-position: center; border-color: rgba(214, 178, 112, .45); }
+.mini.magic { background-image: url("assets/theme-domaine.jpg"); }
+.mini.poudlard { background-image: url("assets/theme-poudlard.jpg"); }
+.mini.magic > *, .mini.poudlard > *, .mini.magic::after { display: none; }
+.mini.poudlard::after { content: ""; position: absolute; left: 22%; top: 58%; width: 46%; height: 26%; opacity: .95;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'><g fill='%23f0c875'><ellipse cx='4' cy='14' rx='1.6' ry='2.6' transform='rotate(-70 4 14)'/><ellipse cx='13' cy='9' rx='1.6' ry='2.6' transform='rotate(-70 13 9)'/><ellipse cx='22' cy='13' rx='1.6' ry='2.6' transform='rotate(-70 22 13)'/><ellipse cx='31' cy='8' rx='1.6' ry='2.6' transform='rotate(-70 31 8)'/><ellipse cx='40' cy='12' rx='1.6' ry='2.6' transform='rotate(-70 40 12)'/><ellipse cx='49' cy='7' rx='1.6' ry='2.6' transform='rotate(-70 49 7)'/></g></svg>") center / contain no-repeat; }
+.mini.poudlard::before { content: ""; position: absolute; right: 7px; bottom: 7px; width: 18px; height: 18px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 38% 32%, #b8394a, #6e1621); box-shadow: inset 0 0 0 2px #6e1621, inset 0 0 0 3px #e8c77a, 0 2px 6px rgba(0, 0, 0, .5); }
+.theme-card > span:last-child small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
